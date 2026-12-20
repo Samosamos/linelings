@@ -1,0 +1,2020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Linelings daily puzzle</title>
+<meta name="claude:search" content="Linelings is a daily logic puzzle in the spirit of Wordle and Mastermind. Each day seven of ten cartoon critters stand in a secret order and the rest sit on the bench. You pick who is in line, arrange them and light gaps with lanterns; marks show linked, in order, wrong order or not both in the parade. Every day has clues and a twist, from hand-holding pairs and fog to a hidden fibber, and a solver bot sets the par. Keep a streak, practise any twist and copy an emoji result grid.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+--sky1:light-dark(#5db6f4,#0a2731);--sky2:light-dark(#c3e8ff,#14444f);
+--hill1:light-dark(#9fdcc1,#10404a);--hill2:light-dark(#63c190,#0b3039);
+--cloud:light-dark(rgba(255,255,255,.82),rgba(255,255,255,0));--star:light-dark(rgba(255,255,255,0),rgba(255,255,255,.7));--moon:light-dark(rgba(255,255,255,0),#f3efd9);
+--ink:light-dark(#1c1633,#eef6f8);--ink2:light-dark(#2d3c56,#b5cad1);
+--chip:light-dark(rgba(255,255,255,.72),rgba(255,255,255,.09));--chip2:light-dark(#fff,rgba(255,255,255,.15));
+--panel:light-dark(#fff,#0f2f39);--line:light-dark(#e5ebf1,rgba(255,255,255,.1));
+--plat:light-dark(rgba(255,255,255,.42),rgba(255,255,255,.055));--plat2:light-dark(rgba(255,255,255,.92),#28464f);
+--slot:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.18));--ring:light-dark(#fff,#123843);
+--ol:#2a2040;--c2:#1fb864;--c1:#ffc531;--c0:light-dark(#8592a3,#5d6e7c);--fog:light-dark(#b9c9d8,#4d6573);
+--c3:light-dark(#4d4577,#a99fe6);--wood:light-dark(#d99c63,#9a6a43);--wood2:light-dark(#a86a37,#6b4428);
+--lamp:#ffd24a;--glow:rgba(255,190,40,.55);--heart:#ff5f8f;
+--acc:#e5385a;--acc2:#b31f3d;--focus:light-dark(#1c1633,#fff);
+--cell:44px;--gapw:12px;--pitch:56px;--roww:380px;--mk:22px;--rg:20px;--railh:44px;--lw:44px}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+:root.cb{--c2:#f5793a;--c1:#85c0f9}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--sky2);color:var(--ink);font:600 16px/1.5 Nunito,ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+button,select{font:inherit;color:inherit;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+.scene{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2) 72%)}
+.scene svg{position:absolute;left:0;width:100%}
+.sky{top:0;height:100%}
+.hills{bottom:0;height:22vh}
+.clouds{fill:var(--cloud)}.stars{fill:var(--star)}.moon{fill:var(--moon)}
+.hf{fill:var(--hill1)}.hn{fill:var(--hill2)}
+
+#app{max-width:680px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;
+padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:8px}
+.logo{width:40px;height:40px;flex:none}
+h1{margin:0;font:700 clamp(30px,7.4vw,42px)/1.05 Fredoka,Nunito,ui-rounded,system-ui,sans-serif;letter-spacing:.3px;white-space:nowrap}
+.tools{display:flex;gap:6px;flex:none}
+.ib{width:44px;height:44px;border:0;border-radius:14px;background:var(--chip);display:grid;place-items:center;cursor:pointer;padding:0}
+.ib:hover{background:var(--chip2)}
+.ib svg,.btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sub{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:12px;flex-wrap:wrap}
+.info{margin:0;font-weight:800;color:var(--ink2)}
+.seg{display:inline-flex;gap:2px;padding:4px;border-radius:999px;background:var(--chip)}
+.seg button{border:0;background:none;min-height:42px;padding:0 16px;border-radius:999px;font-weight:800;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.pbar{display:flex;align-items:center;gap:8px 10px;margin-top:10px;flex-wrap:wrap;font-weight:800;color:var(--ink2)}
+.pbar select{min-height:44px;padding:0 36px 0 14px;border:0;border-radius:999px;background:var(--chip2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238592a3' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/16px;font-weight:800;font-size:16px;-webkit-appearance:none;appearance:none;cursor:pointer}
+
+.main{display:flex;flex-direction:column;flex:1}
+.day{margin-top:12px;padding:10px 12px 11px;border-radius:20px;background:var(--chip)}
+.tw{display:flex;align-items:flex-start;gap:10px}
+.twi{flex:none;width:36px;height:36px;border-radius:12px;background:var(--ink);color:var(--panel);display:grid;place-items:center}
+.twi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.twx{flex:1;font-size:15px;line-height:1.35;padding-top:1px}
+.twx b{font:700 18px/1.15 Fredoka,Nunito,ui-rounded,system-ui,sans-serif;margin-right:4px}
+.par{flex:none;align-self:center;min-height:32px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;background:var(--panel);font-weight:800;font-size:14px;white-space:nowrap}
+.qs{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:5px}
+.qs li{position:relative;padding-left:16px;font-size:15px;line-height:1.5}
+.qs li::before{content:"";position:absolute;left:2px;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--ink2);opacity:.55}
+.qs li.bad{color:var(--acc)}
+.qs li.bad::before{left:1px;top:calc(.6em - 1px);width:9px;height:9px;opacity:1;background:var(--acc);box-shadow:0 0 0 3px light-dark(rgba(229,56,90,.18),rgba(229,56,90,.3))}
+.qn{font-weight:800;white-space:nowrap}
+.mini{display:inline-block;width:21px;height:21px;margin-right:3px;vertical-align:-5px}
+.twx .mini{width:20px;height:20px;vertical-align:-4px}
+
+.stage{margin-top:14px;flex:1;display:flex;flex-direction:column;align-items:center}
+.dir{width:calc(var(--roww) + 20px);display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:var(--ink2);margin-bottom:10px}
+#board,#answer{display:flex;flex-direction:column;align-items:center;-webkit-user-select:none;user-select:none}
+.row{position:relative;isolation:isolate;flex:none;width:var(--roww);height:var(--cell);margin-bottom:var(--rg)}
+.row::before{content:"";position:absolute;z-index:-2;inset:-6px -10px;border-radius:18px;background:var(--plat)}
+.row.empty::before{display:none}
+.row.active::before{background:var(--plat2);box-shadow:0 8px 22px rgba(10,40,80,.16)}
+.row.won::before{background:light-dark(#e8fff0,rgba(31,184,100,.2))}
+.row.fogrow{margin-bottom:calc(var(--rg) + 8px)}
+.cr{position:absolute;left:0;top:0;display:block;width:var(--cell);height:var(--cell);margin:0;padding:0;border:0;background:none;-webkit-appearance:none;appearance:none;transform:translateX(calc(var(--i) * var(--pitch)))}
+.row.active .cr{cursor:grab;touch-action:none;-webkit-touch-callout:none;transition:transform .26s cubic-bezier(.2,.9,.25,1)}
+.row.active .cr.drag{cursor:grabbing;z-index:6;transition:none}
+.row.active .cr:focus-visible{outline:none}
+.row.active .cr:focus-visible .bod{outline:3px solid var(--focus);outline-offset:3px;border-radius:32%}
+.bod{width:100%;height:100%;transition:transform .2s cubic-bezier(.3,1.4,.5,1)}
+.cr.sel,.cr.carry,.bc.sel{z-index:5}
+.cr.sel .bod,.cr.carry .bod,.bc.sel .bod{transform:translateY(-9%) scale(1.1)}
+.cr.drag .bod,.bc.drag .bod{transform:translateY(-12%) scale(1.16) rotate(-4deg)}
+.cr.sel::after,.cr.carry::after,.bc.sel::after{content:"";position:absolute;left:18%;right:18%;bottom:-6px;height:4px;border-radius:4px;background:var(--acc)}
+@media (hover:hover){.row.active .cr:not(.drag):not(.sel):not(.carry):hover .bod,.bc:not(.drag):not(.sel):hover .bod{transform:translateY(-4%) scale(1.05)}}
+.cr.tgt .bod,.bc.tgt .bod{transform:scale(.84);opacity:.55}
+.cr.tgt::before,.bc.tgt::before{content:"";position:absolute;inset:-4px;border-radius:40%;border:3px dashed var(--acc)}
+.cr.tgt.no::before{border-color:var(--c0)}
+.cr.tgt.no .bod{transform:none;opacity:.85}
+.slot{position:absolute;left:0;top:0;width:var(--cell);height:var(--cell);transform:translateX(calc(var(--i) * var(--pitch)))}
+.slot::before{content:"";position:absolute;inset:20% 16% 8%;border-radius:46%;border:2px dashed var(--slot)}
+
+.sp{display:block;width:100%;height:100%;overflow:visible}
+.sp .fl{transform-box:view-box;transform-origin:50px 54px;transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
+.flip .sp .fl{transform:rotate(180deg)}
+.sp .gs{fill:rgba(10,20,50,.2)}
+.sp .shd{fill:rgba(40,10,70,.16)}
+.sp .hl{fill:rgba(255,255,255,.42)}
+.sp .ol{fill:none;stroke:var(--ol);stroke-width:4.6;stroke-linejoin:round}
+.sp .eyes{transform-box:fill-box;transform-origin:center;animation:blink 7s infinite;animation-delay:var(--bd,0s)}
+.sp .wh{fill:#fff;stroke:var(--ol);stroke-width:1.5}
+.sp .pu{fill:var(--ol);transition:transform .2s}
+.sp .gl{fill:#fff}
+.sp .ck{fill:#ff3f78;opacity:.32}
+.sp .m1{fill:none;stroke:var(--ol);stroke-width:3.4;stroke-linecap:round;transform-box:fill-box;transform-origin:center top;transition:transform .2s}
+.sp .m2{fill:var(--ol);opacity:0}
+.shy .sp .pu{transform:translateY(2.8px)}
+.shy .sp .ck{opacity:.75}
+.cr.sel .m1,.cr.drag .m1,.cr.carry .m1,.bc.sel .m1,.bc.drag .m1{opacity:0}
+.cr.sel .m2,.cr.drag .m2,.cr.carry .m2,.bc.sel .m2,.bc.drag .m2{opacity:1}
+.cr.sel .pu,.cr.drag .pu,.cr.carry .pu,.bc.sel .pu,.bc.drag .pu{transform:translate(2px,-2px)}
+.won .m1{transform:scale(1.45)}
+@keyframes blink{0%,94%,100%{transform:none}96.5%{transform:scaleY(.1)}}
+
+.mk{position:absolute;z-index:3;width:var(--mk);height:var(--mk);top:calc((var(--cell) - var(--mk)) / 2);left:calc(var(--g) * var(--pitch) + var(--cell) + var(--gapw) / 2 - var(--mk) / 2);border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 2.5px var(--ring)}
+.mk svg{width:66%;height:66%;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.mk.s2{background:var(--c2);color:#fff}
+.mk.s1{background:var(--c1);color:#3b2a00}
+.mk.s1 circle{fill:currentColor;stroke:none}
+.mk.s0{background:var(--c0);color:#fff}
+.mk.s3{background:var(--c3);color:light-dark(#fff,#1c1633)}
+.mk.s4{background:linear-gradient(90deg,var(--c1) 50%,var(--c2) 50%);color:#1c2a40}
+.mk.inl{position:static;display:inline-grid;width:22px;height:22px;vertical-align:-5px;margin:0 2px;box-shadow:none}
+.mk.hg{background:var(--heart);color:#fff}
+.mk.hg svg{fill:currentColor;stroke:none;width:62%;height:62%}
+.mk.fq{background:var(--fog);color:light-dark(#2d3c56,#e8f1f4)}
+.mk.ghost{opacity:.6;transform:scale(.82)}
+.glow{position:absolute;z-index:-1;top:-8px;bottom:-12px;width:calc(var(--gapw) + 30px);left:calc(var(--g) * var(--pitch) + var(--cell) + var(--gapw) / 2 - (var(--gapw) + 30px) / 2);background:radial-gradient(closest-side,var(--glow),transparent);pointer-events:none}
+.dragging .hints{display:none}
+.tally{position:absolute;z-index:4;left:50%;top:calc(var(--cell) - 2px);transform:translateX(-50%);display:flex;align-items:center;gap:3px;padding:3px 6px 3px 5px;border-radius:999px;background:var(--panel);box-shadow:0 2px 8px rgba(10,30,60,.18);--mk:19px}
+.tally .mk{position:static;box-shadow:none}
+.tally>svg{width:20px;height:20px;fill:var(--fog);stroke:none;margin-right:1px}
+.reveal .mk,.reveal .tally{animation:pop .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--g) * 110ms)}
+.reveal .tally{--g:4}
+@keyframes pop{from{transform:scale(0) rotate(-120deg);opacity:0}to{opacity:1}}
+.reveal .tally{animation-name:popt}
+@keyframes popt{from{transform:translateX(-50%) scale(0);opacity:0}to{transform:translateX(-50%);opacity:1}}
+.row.enter,.rail.enter,.bench.enter{animation:rowin .35s ease .25s both}
+@keyframes rowin{from{opacity:0;transform:translateY(-8px)}}
+.row.shake{animation:shake .38s ease}
+.row .mk.warn{animation:warn .6s ease 3}
+@keyframes warn{50%{transform:scale(1.4);box-shadow:0 0 0 4px var(--acc)}}
+.row .tally.warn{animation:warnt .6s ease 3}
+@keyframes warnt{50%{transform:translateX(-50%) scale(1.15);box-shadow:0 0 0 3px var(--acc)}}
+.row.warn::before{animation:warnr .6s ease 3}
+@keyframes warnr{50%{box-shadow:0 0 0 3px var(--acc)}}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.row.hop .bod{animation:hop .6s cubic-bezier(.3,.6,.35,1) calc(var(--i) * 70ms) 2 both}
+@keyframes hop{0%,100%{transform:none}45%{transform:translateY(-26%) rotate(-5deg)}}
+#answer .lbl{margin:0 0 12px;font-weight:800;text-align:center}
+.bnote{margin:-4px 0 6px;font-weight:700;text-align:center;color:var(--ink2)}
+#answer:not(:empty){animation:rowin .5s ease 1.1s both}
+
+.rail{position:relative;flex:none;width:var(--roww);height:var(--railh);margin:calc(4px - var(--rg)) 0 var(--rg)}
+.ln{position:absolute;top:0;left:calc(var(--g) * var(--pitch) + var(--cell) + var(--gapw) / 2 - var(--lw) / 2);width:var(--lw);height:var(--railh);border:0;border-radius:14px;background:none;padding:0;display:grid;place-items:center;cursor:pointer;color:var(--ink2)}
+.ln svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
+.ln .lb{fill:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.06));transition:fill .15s}
+.ln.on{color:var(--ink)}
+.ln.on .lb{fill:var(--lamp)}
+.ln.on svg{transform:translateY(-1px) scale(1.08);filter:drop-shadow(0 0 7px var(--glow))}
+.ln.blk{opacity:.38;cursor:default}
+.ln.hg{color:var(--heart);cursor:default}
+.ln.hg svg{fill:var(--heart);stroke:none;width:22px;height:22px}
+@media (hover:hover){.ln:not(.blk):not(.hg):hover{background:var(--chip)}}
+.rail.nudge .ln:not(.on):not(.blk):not(.hg) svg{animation:nudge .5s ease 2}
+@keyframes nudge{40%{transform:translateY(-5px) scale(1.12)}}
+
+.bench{position:relative;isolation:isolate;flex:none;width:var(--roww);height:calc(var(--bc) + 18px);margin:calc(2px - var(--rg) / 2) 0 calc(var(--rg) + 4px);display:flex;justify-content:center;align-items:flex-start;gap:8px;--bw:calc(var(--nb) * (var(--bc) + 20px) + 12px)}
+.bench::before{content:"";position:absolute;z-index:-1;left:calc(50% - var(--bw) / 2);width:var(--bw);top:calc(var(--bc) - 6px);height:12px;border-radius:7px;background:var(--wood);box-shadow:inset 0 -3px 0 var(--wood2)}
+.bench::after{content:"";position:absolute;z-index:-2;left:calc(50% - var(--bw) / 2 + 12px);width:calc(var(--bw) - 24px);top:calc(var(--bc) + 4px);height:12px;border-left:6px solid var(--wood2);border-right:6px solid var(--wood2)}
+.blbl{position:absolute;right:calc(50% + var(--bw) / 2 + 10px);top:calc(var(--bc) - 10px);font-size:13px;line-height:20px;font-weight:800;color:var(--ink2);white-space:nowrap}
+.bc{position:relative;flex:none;width:calc(var(--bc) + 12px);height:calc(var(--bc) + 8px);margin:0;border:0;padding:0 6px 8px;background:none;cursor:grab;touch-action:none;-webkit-touch-callout:none;-webkit-appearance:none;appearance:none;transition:transform .3s cubic-bezier(.2,.9,.25,1)}
+.bc.drag{z-index:9;cursor:grabbing;transition:none}
+.bc.sel::after{bottom:3px}
+.bc:focus-visible{outline:none}
+.bc:focus-visible .bod{outline:3px solid var(--focus);outline-offset:3px;border-radius:32%}
+
+.foot{position:sticky;bottom:0;z-index:8;margin-top:auto;width:calc(100% + 24px);display:flex;flex-direction:column;align-items:center;padding:2px 12px 12px;border-radius:24px 24px 0 0;transition:background-color .2s,box-shadow .2s}
+.foot.stuck{background:light-dark(rgba(214,239,255,.9),rgba(16,52,61,.92));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 -8px 22px rgba(10,40,80,.13);padding-bottom:max(12px,env(safe-area-inset-bottom))}
+#footEnd{height:0;width:100%}
+#msg{margin:4px 0 12px;min-height:24px;text-align:center;font-weight:800;color:var(--ink2)}
+.ctl{display:flex;gap:10px;width:100%;max-width:440px;justify-content:center}
+.btn{min-height:54px;padding:0 20px;border:0;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 18px/1 Fredoka,Nunito,ui-rounded,system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:transform .1s,box-shadow .1s}
+.btn.pri{flex:1 1 60%;background:var(--acc);color:#fff;box-shadow:0 4px 0 var(--acc2)}
+.btn.sec{flex:1 1 40%;background:var(--chip2);color:var(--ink);box-shadow:0 4px 0 light-dark(rgba(20,50,90,.2),rgba(0,0,0,.4))}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--acc2)}
+.btn.sec:active:not(:disabled){box-shadow:0 1px 0 rgba(20,50,90,.2)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.sm{flex:none;min-height:44px;font-size:16px;padding:0 16px;box-shadow:none}
+.btn.wide{width:100%;margin-top:6px}
+
+#toast{position:fixed;z-index:50;left:50%;top:calc(env(safe-area-inset-top,0px) + 92px);transform:translate(-50%,-8px);width:max-content;max-width:calc(100vw - 32px);padding:10px 18px;border-radius:22px;background:var(--ink);color:var(--panel);font-weight:800;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+dialog{width:min(460px,calc(100% - 24px));max-height:calc(100% - 32px);padding:0;border:0;border-radius:26px;background:var(--panel);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.35);overscroll-behavior:contain}
+dialog::backdrop{background:rgba(6,22,36,.5)}
+dialog[open]{animation:dlg .24s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes dlg{from{opacity:0;transform:translateY(14px) scale(.97)}}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 16px 4px 22px}
+.dh h2:focus{outline:none}
+.dh h2{margin:0;font:700 28px/1.1 Fredoka,Nunito,ui-rounded,system-ui,sans-serif}
+.dh .ib{background:var(--line)}
+.db{padding:4px 22px 22px}
+.db p{margin:10px 0}
+.db h3{margin:20px 0 8px;font:700 19px/1.2 Fredoka,Nunito,ui-rounded,system-ui,sans-serif}
+.small{font-size:14px;color:var(--ink2)}
+.how{margin:10px 0;padding-left:20px}
+.how li{margin:6px 0}
+.ex{--cell:50px;--gapw:14px;--pitch:64px;--roww:242px;--mk:26px;--rg:0px;display:flex;flex-direction:column;align-items:center;padding:16px 0 10px}
+.ex .row::before{background:light-dark(#eef7ff,rgba(255,255,255,.07))}
+.ex .rail{margin:4px 0 0;--railh:40px;--lw:44px}
+.keys{list-style:none;margin:8px 0 6px;padding:0;--mk:30px}
+.keys li{display:flex;align-items:center;gap:12px;margin:8px 0}
+.keys .mk{position:static;flex:none;box-shadow:none}
+.keys p{margin:0}
+.week{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}
+.week li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start;font-size:15px;line-height:1.35}
+.week .twi{width:32px;height:32px;border-radius:10px}
+.week .twi svg{width:19px;height:19px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;margin-top:8px}
+.figs b{display:block;font:700 34px/1.1 Fredoka,Nunito,ui-rounded,system-ui,sans-serif}
+.figs span{display:block;font-size:13px;color:var(--ink2);line-height:1.2}
+.dist{display:grid;gap:6px}
+.dr{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;align-items:center;font-weight:800}
+.dr b{width:var(--w);min-width:30px;padding:3px 9px;border-radius:8px;background:var(--c0);color:#fff;text-align:right;font-size:14px}
+.dr.hl b{background:var(--c2)}
+.tres{margin:4px 0 10px;font-size:17px}
+.tres b{font:700 22px/1.2 Fredoka,Nunito,ui-rounded,system-ui,sans-serif}
+.paths{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:5px 10px;align-items:center;font-size:14px;font-weight:800}
+.paths .ph{color:var(--ink2);font-size:13px}
+.pb{display:flex;align-items:center;gap:6px;min-width:0}
+.pb i{display:block;height:14px;width:var(--w);min-width:4px;border-radius:5px;background:var(--c0);flex:none;max-width:calc(100% - 62px)}
+.pb.you i{background:var(--acc)}
+.pb.ok{color:light-dark(#0b7a3e,#6fe3a2)}
+.pb.ok i{background:var(--c2);width:14px;min-width:14px}
+.next{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:18px 0 10px;font-weight:800}
+.next b{font:700 26px/1 Fredoka,Nunito,ui-rounded,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+pre.res{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:var(--line);font:600 16px/1.35 ui-rounded,system-ui,sans-serif;white-space:pre-wrap;user-select:text;-webkit-user-select:text}
+.brow{display:flex;gap:10px}
+.cshare{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:12px}
+claude-share,claude-comment{--claude-height:44px;--claude-radius:999px;--claude-font-family:Nunito,system-ui,sans-serif;--claude-background:var(--line);--claude-color:var(--ink)}
+.set{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.set p{margin:2px 0 0;font-size:14px;color:var(--ink2)}
+.sw{position:relative;flex:none;width:62px;height:44px;border:0;background:none;padding:0;cursor:pointer}
+.sw::before{content:"";position:absolute;left:3px;right:3px;top:7px;bottom:7px;border-radius:999px;background:var(--c0);transition:background .2s}
+.sw::after{content:"";position:absolute;left:7px;top:11px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw[aria-checked=true]::before{background:var(--c2)}
+.sw[aria-checked=true]::after{transform:translateX(26px)}
+.sw:disabled{opacity:.45;cursor:default}
+.twbig{display:flex;align-items:center;gap:12px;margin:6px 0 4px}
+.twbig .twi{width:48px;height:48px;border-radius:15px}
+.twbig .twi svg{width:28px;height:28px}
+.twbig b{font:700 24px/1.1 Fredoka,Nunito,ui-rounded,system-ui,sans-serif}
+@media (max-width:400px){.seg button{padding:0 12px}.twx{font-size:14.5px}.qs li{font-size:14.5px}}
+@media (min-width:960px){
+#app{max-width:1100px}
+.main{display:grid;grid-template-columns:330px minmax(0,1fr);gap:0 34px;align-items:start}
+.day{position:sticky;top:18px;margin-top:18px;padding:16px 16px 16px}
+.tw{flex-wrap:wrap}
+.twx{flex-basis:200px}
+.qs{margin-top:12px;gap:8px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="scene" aria-hidden="true">
+<svg class="sky" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
+<g class="clouds">
+<g transform="translate(14 250)"><rect y="24" width="130" height="30" rx="15"/><circle cx="40" cy="28" r="23"/><circle cx="76" cy="20" r="30"/><circle cx="106" cy="34" r="17"/></g>
+<g transform="translate(880 170) scale(.8)"><rect y="24" width="130" height="30" rx="15"/><circle cx="40" cy="28" r="23"/><circle cx="76" cy="20" r="30"/><circle cx="106" cy="34" r="17"/></g>
+<g transform="translate(860 520) scale(.6)"><rect y="24" width="130" height="30" rx="15"/><circle cx="40" cy="28" r="23"/><circle cx="76" cy="20" r="30"/><circle cx="106" cy="34" r="17"/></g>
+<g transform="translate(40 600) scale(.5)"><rect y="24" width="130" height="30" rx="15"/><circle cx="40" cy="28" r="23"/><circle cx="76" cy="20" r="30"/><circle cx="106" cy="34" r="17"/></g>
+</g>
+<g class="stars"><circle cx="40" cy="160" r="2"/><circle cx="150" cy="330" r="1.4"/><circle cx="250" cy="120" r="1.6"/><circle cx="330" cy="420" r="1.2"/><circle cx="560" cy="90" r="1.8"/><circle cx="700" cy="300" r="1.3"/><circle cx="790" cy="140" r="1.7"/><circle cx="930" cy="260" r="1.5"/><circle cx="90" cy="560" r="1.3"/><circle cx="900" cy="640" r="1.6"/><circle cx="460" cy="230" r="1.2"/><circle cx="640" cy="520" r="1.4"/></g>
+<circle class="moon" cx="905" cy="95" r="30"/>
+</svg>
+<svg class="hills" viewBox="0 0 1000 200" preserveAspectRatio="none">
+<path class="hf" d="M0 112C130 64 260 86 390 108S650 54 790 88S940 104 1000 84V200H0Z"/>
+<path class="hn" d="M0 158C170 124 310 146 480 154S810 122 1000 144V200H0Z"/>
+</svg>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs id="defs"></defs></svg>
+
+<div id="app">
+<header>
+<div class="brand"><span class="logo" id="logo" aria-hidden="true"></span><h1>Linelings</h1></div>
+<nav class="tools" aria-label="Menu">
+<button type="button" class="ib" id="bHelp" aria-label="How to play"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.4a2.8 2.8 0 1 1 3.9 2.6c-.7.3-1.2.9-1.2 1.7v.4"/><path d="M12 17.4v.2"/></svg></button>
+<button type="button" class="ib" id="bStats" aria-label="Statistics"><svg viewBox="0 0 24 24"><path d="M5 20v-8M12 20V5M19 20v-5"/></svg></button>
+<button type="button" class="ib" id="bSet" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h3M12 17h8"/><circle cx="15.5" cy="7" r="2.3"/><circle cx="9.5" cy="17" r="2.3"/></svg></button>
+</nav>
+</header>
+<div class="sub">
+<p class="info" id="info">&nbsp;</p>
+<div class="seg" role="group" aria-label="Mode"><button type="button" id="mD" aria-pressed="true">Daily</button><button type="button" id="mP" aria-pressed="false">Practice</button></div>
+</div>
+<div class="pbar" id="pbar" hidden>
+<label for="pType">Puzzle</label>
+<select id="pType">
+<option value="starter">Starter: a short line</option>
+<option value="none">Warm-up</option>
+<option value="glue">Hand in hand</option>
+<option value="shy">Shy</option>
+<option value="fog">Fog</option>
+<option value="flip">Topsy-turvy</option>
+<option value="fib">Fibber</option>
+<option value="big">Big parade</option>
+</select>
+<button type="button" class="btn sec sm" id="bNew">New line</button>
+</div>
+<div class="main">
+<section class="day" id="day" aria-label="Today's rules">
+<div class="tw"><span class="twi" id="twI" aria-hidden="true"></span><p class="twx" id="twX" style="margin:0"></p><span class="par" id="par">Par &hellip;</span></div>
+<ul class="qs" id="qs" aria-label="Clues"></ul>
+</section>
+<main class="stage" id="stage">
+<div class="dir" aria-hidden="true"><span>&larr; Front</span><span>Back &rarr;</span></div>
+<div id="board" aria-label="Board"></div>
+<div id="answer"></div>
+<div class="foot" id="foot">
+<p id="msg" aria-live="polite"></p>
+<div class="ctl" id="ctl"></div>
+</div>
+<div id="footEnd" aria-hidden="true"></div>
+</main>
+</div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="sr" class="sr" aria-live="polite"></div>
+<p id="kbd" class="sr">Use the left and right arrow keys to choose a Lineling. Press Space to pick it up, the arrow keys to move it, and Space again to drop it. Number keys switch the lanterns under the gaps. To bring someone in from the bench, Tab to the bench, press Space on a Lineling there, then press Space on the one in your line it should replace. Press Enter to check your line.</p>
+
+<dialog id="dHelp" aria-labelledby="tHelp">
+<div class="dh"><h2 id="tHelp" tabindex="-1" autofocus>How to play</h2><button type="button" class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="db">
+<p>There are ten Linelings. Each day, seven of them line up for the parade in a secret order, and the others sit on the bench. Work out who is in the parade, and in what order.</p>
+<ul class="how">
+<li><b>Arrange.</b> Drag a Lineling to move it, or tap two of them to swap places. The front of the line is on the left.</li>
+<li><b>Use the bench.</b> Tap someone on the bench and then someone in your line to swap them, or drag one onto the other.</li>
+<li><b>Light lanterns.</b> Tap the lanterns under your line to choose which gaps to light. Most days you have four.</li>
+<li><b>Check.</b> Every lit gap gets a mark. Dark gaps stay a mystery.</li>
+</ul>
+<div class="ex" id="hx"></div>
+<ul class="keys">
+<li><span class="mk s2" id="k2"></span><p><b>Linked:</b> these two stand side by side, in this order.</p></li>
+<li><span class="mk s1" id="k1"></span><p><b>In order:</b> the order is right, but someone stands between them.</p></li>
+<li><span class="mk s0" id="k0"></span><p><b>Wrong order:</b> the one on the right really stands in front of the one on the left.</p></li>
+<li><span class="mk s3" id="k3"></span><p><b>Not both in the parade:</b> at least one of these two sits on the bench today.</p></li>
+</ul>
+<p><b>Clues.</b> Every line comes with a few true facts, such as who won&rsquo;t stand next to whom, or who sits on the bench. A clue about where someone stands also means they&rsquo;re in the parade. A clue turns red while your line breaks it.</p>
+<p>Get the whole line right to win. You have seven tries, or eight at the weekend. A new line arrives every day at midnight.</p>
+<h3>A twist for every day</h3>
+<ul class="week" id="week"></ul>
+<p class="small">A flipped mark is the mark those two Linelings would get if they swapped places.</p>
+<h3>Par</h3>
+<p>Par is how many tries the Lineling bot needed for the same line. The bot only tries lines that could still be right, and lights the gaps that split the remaining possibilities most evenly. When you finish, you can compare how quickly you each narrowed it down.</p>
+<p class="small">Keyboard: arrow keys to choose, Space to pick up and move, number keys for the lanterns, Enter to check, Ctrl+Z to undo. To use the bench, press Space on a Lineling there, then Space on the one in your line it should replace.</p>
+<button type="button" class="btn pri wide" data-close>Let&rsquo;s play</button>
+</div>
+</dialog>
+
+<dialog id="dTwist" aria-labelledby="tTwist">
+<div class="dh"><h2 id="tTwist" tabindex="-1" autofocus>Today&rsquo;s twist</h2><button type="button" class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="db">
+<div class="twbig"><span class="twi" id="tdI" aria-hidden="true"></span><b id="tdN"></b></div>
+<p id="tdT"></p>
+<button type="button" class="btn pri wide" data-close>Got it</button>
+</div>
+</dialog>
+
+<dialog id="dStats" aria-labelledby="tStats">
+<div class="dh"><h2 id="tStats" tabindex="-1" autofocus>Statistics</h2><button type="button" class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="db">
+<div id="sToday"></div>
+<div id="sShare"></div>
+<h3>Daily lines</h3>
+<div class="figs"><div><b id="sP">0</b><span>Played</span></div><div><b id="sW">0</b><span>Win %</span></div><div><b id="sC">0</b><span>Streak</span></div><div><b id="sM">0</b><span>Best streak</span></div></div>
+<p class="small" id="sPar"></p>
+<h3>Tries to solve</h3>
+<div class="dist" id="sD"></div>
+<p class="small">Statistics count daily lines only.</p>
+
+</div>
+</dialog>
+
+<dialog id="dSet" aria-labelledby="tSet">
+<div class="dh"><h2 id="tSet" tabindex="-1" autofocus>Settings</h2><button type="button" class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="db">
+<div class="set"><div><b id="lHints">Clue memory</b><p>While you arrange, faded marks repeat what your lanterns already showed about two neighbours.</p></div><button type="button" class="sw" id="tHints" role="switch" aria-checked="true" aria-labelledby="lHints"></button></div>
+<div class="set"><div><b id="lHard">Hard mode</b><p id="hardNote">Every line you check must still be able to be the answer.</p></div><button type="button" class="sw" id="tHard" role="switch" aria-checked="false" aria-labelledby="lHard"></button></div>
+<div class="set"><div><b id="lCb">Colour-blind colours</b><p>Orange and blue marks instead of green and yellow.</p></div><button type="button" class="sw" id="tCb" role="switch" aria-checked="false" aria-labelledby="lCb"></button></div>
+<p class="small" id="saveNote">Your progress is saved in this browser.</p>
+
+</div>
+</dialog>
+
+<script>
+{(function () {
+'use strict';
+/* ===== Linelings rules engine (v3): puzzles, bench, clues, twists, lanterns, possibilities, bot ===== */
+function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; }
+function rng(seed) {
+  let a = seed >>> 0;
+  return function () { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function shuffle(a, r) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+const ALL = 10;
+/* weekday rules, Monday first. DAYS2: the first rules (no bench), still used for No. 1. */
+const DAYS2 = [
+  { twist: 'none', n: 7, k: 3, q: 2, tries: 6 },
+  { twist: 'glue', n: 7, k: 2, q: 1, tries: 6 },
+  { twist: 'shy', n: 7, k: 3, q: 2, tries: 6 },
+  { twist: 'fog', n: 7, k: 4, q: 3, tries: 6 },
+  { twist: 'flip', n: 7, k: 3, q: 2, tries: 6 },
+  { twist: 'fib', n: 7, k: 3, q: 2, tries: 7 },
+  { twist: 'big', n: 8, k: 3, q: 3, tries: 7 }
+];
+const DAYS = [
+  { twist: 'none', n: 7, cast: 10, k: 4, q: 2, tries: 7 },
+  { twist: 'glue', n: 7, cast: 10, k: 3, q: 2, tries: 7 },
+  { twist: 'shy', n: 7, cast: 10, k: 4, q: 2, tries: 7 },
+  { twist: 'fog', n: 7, cast: 10, k: 4, q: 4, tries: 7 },
+  { twist: 'flip', n: 7, cast: 10, k: 4, q: 2, tries: 7 },
+  { twist: 'fib', n: 7, cast: 10, k: 3, q: 3, tries: 8 },
+  { twist: 'big', n: 8, cast: 10, k: 4, q: 3, tries: 8 }
+];
+const STARTER = { twist: 'none', n: 5, cast: 6, k: 2, q: 1, tries: 6 };
+
+/* a gap's mark: 2 linked, 1 in order, 0 wrong order, 3 not both in the parade; next to a fibber the order is read backwards */
+function markFor(pos, x, y, fib) { const a = pos[x], b = pos[y]; if (a < 0 || b < 0) return 3; let d = b - a; if (fib === x || fib === y) d = -d; return d === 1 ? 2 : d > 1 ? 1 : 0; }
+const RANK = [2, 1, 0, 3];
+function fogSort(ms) { return ms.sort((a, b) => RANK[a] - RANK[b]); }
+function posOf(line) { const p = new Int8Array(ALL).fill(-1); line.forEach((k, i) => { p[k] = i; }); return p; }
+function allowedGaps(pz, line) {
+  const out = [];
+  for (let i = 0; i + 1 < line.length; i++) {
+    const x = line[i], y = line[i + 1];
+    if (pz.glue && x === pz.glue[0] && y === pz.glue[1]) continue;
+    if (pz.shy >= 0 && (x === pz.shy || y === pz.shy)) continue;
+    out.push(i);
+  }
+  return out;
+}
+function needLit(pz, line) { return Math.min(pz.k, allowedGaps(pz, line).length); }
+
+/* starting clues ("quirks"); a clue about places means everyone in it is in the parade */
+function qTrue(q, pos, n) {
+  const A = pos[q.a], B = pos[q.b], C = pos[q.c];
+  switch (q.t) {
+    case 'in': return A >= 0;
+    case 'out': return A < 0;
+    case 'xor': return (A >= 0) !== (B >= 0);
+  }
+  if (A < 0 || B < 0 || C < 0) return false;
+  switch (q.t) {
+    case 'apart': return Math.abs(A - B) > 1;
+    case 'side': return Math.abs(A - B) === 1;
+    case 'before': return A < B;
+    case 'gap1': return Math.abs(A - B) === 2;
+    case 'front': return A < 3;
+    case 'back': return A > n - 4;
+    case 'mid': return A > 0 && A < n - 1;
+    case 'end': return A === 0 || A === n - 1;
+    case 'between': return (B < A && A < C) || (C < A && A < B);
+  }
+  return false;
+}
+function allQuirks(items) {
+  const out = [];
+  for (const a of items) {
+    out.push({ t: 'front', a }, { t: 'back', a }, { t: 'mid', a }, { t: 'end', a });
+    for (const b of items) {
+      if (a === b) continue;
+      out.push({ t: 'before', a, b });
+      if (a < b) out.push({ t: 'apart', a, b }, { t: 'side', a, b }, { t: 'gap1', a, b });
+      for (const c of items) if (c !== a && c !== b && b < c) out.push({ t: 'between', a, b, c });
+    }
+  }
+  return out;
+}
+function benchQuirks(cast) {
+  const out = [];
+  for (const a of cast) {
+    out.push({ t: 'in', a }, { t: 'out', a });
+    for (const b of cast) if (a < b) out.push({ t: 'xor', a, b });
+  }
+  return out;
+}
+
+/* lines to consider: the first rules use every order of the line's Linelings (Heap's order, as before);
+   with a bench, every choice of n from the cast, in order. Only lines that pass the test are kept. */
+function* arrangements(pz, keep, out) {
+  const n = pz.n, cast = pz.cast, line = new Int8Array(n), pos = new Int8Array(ALL).fill(-1);
+  let cap = 4096, N = 0, Ln = new Int8Array(cap * n), Ps = new Int8Array(cap * ALL), count = 0;
+  const put = () => {
+    if (!keep(pos)) return;
+    if (N === cap) { cap *= 2; const a = new Int8Array(cap * n), b = new Int8Array(cap * ALL); a.set(Ln); b.set(Ps); Ln = a; Ps = b; }
+    Ln.set(line, N * n); Ps.set(pos, N * ALL); N++;
+  };
+  if (cast.length === n) {
+    const a = cast.slice().sort((x, y) => x - y), c = new Array(n).fill(0);
+    const set = () => { for (let i = 0; i < n; i++) { line[i] = a[i]; pos[a[i]] = i; } };
+    set(); put();
+    for (let i = 0; i < n;) {
+      if (c[i] < i) { const j = i % 2 ? c[i] : 0, t = a[j]; a[j] = a[i]; a[i] = t; set(); put(); c[i]++; i = 0; if (++count % 20000 === 0) yield; }
+      else { c[i] = 0; i++; }
+    }
+  } else {
+    const used = new Uint8Array(ALL), idx = new Int8Array(n + 1).fill(-1);
+    let depth = 0;
+    while (depth >= 0) {
+      if (depth === n) { put(); if (++count % 20000 === 0) yield; depth--; used[line[depth]] = 0; pos[line[depth]] = -1; continue; }
+      let j = idx[depth] + 1;
+      while (j < cast.length && used[cast[j]]) j++;
+      if (j >= cast.length) { idx[depth] = -1; depth--; if (depth >= 0) { used[line[depth]] = 0; pos[line[depth]] = -1; } continue; }
+      idx[depth] = j;
+      const k = cast[j];
+      line[depth] = k; pos[k] = depth; used[k] = 1;
+      depth++;
+    }
+  }
+  out.S = { n, P: N, line: Ln.slice(0, N * n), pos: Ps.slice(0, N * ALL) };
+}
+
+/* one puzzle, the same for everyone with the same seed */
+function makePuzzle(seed, cfg) { return cfg.cast ? makePuzzle3(seed, cfg) : makePuzzle2(seed, cfg); }
+function makePuzzle2(seed, cfg) {
+  const r = rng(hash('linelings2/' + seed)), n = cfg.n;
+  const secret = shuffle([0, 1, 2, 3, 4, 5, 6, 7], r).slice(0, n);
+  const items = secret.slice().sort((a, b) => a - b), pos = posOf(secret);
+  const pz = { seed, v: 2, n, k: cfg.k, tries: cfg.tries, twist: cfg.twist, secret, cast: items, known: [], glue: null, shy: -1, fib: -1, quirks: [] };
+  if (cfg.twist === 'glue') { const i = Math.floor(r() * (n - 1)); pz.glue = [secret[i], secret[i + 1]]; }
+  if (cfg.twist === 'shy') pz.shy = items[Math.floor(r() * n)];
+  if (cfg.twist === 'flip' || cfg.twist === 'fib') pz.fib = items[Math.floor(r() * n)];
+  const o = {}, it = arrangements({ n, cast: items }, () => true, o);
+  while (!it.next().done);
+  const S = o.S;
+  let alive = [];
+  for (let p = 0; p < S.P; p++) if (!pz.glue || S.pos[p * ALL + pz.glue[1]] - S.pos[p * ALL + pz.glue[0]] === 1) alive.push(p);
+  const pool = shuffle(allQuirks(items).filter(q => qTrue(q, pos, n)), r), used = {};
+  for (const q of pool) {
+    if (pz.quirks.length >= cfg.q) break;
+    if (used[q.t]) continue;
+    if (pz.glue && [q.a, q.b, q.c].filter(k => k === pz.glue[0] || k === pz.glue[1]).length > 1) continue;
+    const keep = alive.filter(p => qTrue(q, S.pos.subarray(p * ALL, p * ALL + ALL), n)), f = keep.length / alive.length;
+    if (f < 0.3 || f > 0.75) continue;
+    pz.quirks.push(q);
+    used[q.t] = 1;
+    alive = keep;
+  }
+  let start, guard = 0;
+  do {
+    start = shuffle(secret.slice(), r);
+    if (pz.glue) { start = start.filter(k => k !== pz.glue[1]); start.splice(start.indexOf(pz.glue[0]) + 1, 0, pz.glue[1]); }
+  } while (start.join('') === secret.join('') && ++guard < 60);
+  pz.start = start;
+  return pz;
+}
+function randomLine(cast, n, r) { return shuffle(cast.slice(), r).slice(0, n); }
+function makePuzzle3(seed, cfg) {
+  const r = rng(hash('linelings3/' + seed)), n = cfg.n;
+  const cast = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9], r).slice(0, cfg.cast).sort((a, b) => a - b);
+  const secret = randomLine(cast, n, r), members = secret.slice().sort((a, b) => a - b), pos = posOf(secret);
+  const pz = { seed, v: 3, n, k: cfg.k, tries: cfg.tries, twist: cfg.twist, secret, cast, known: [], glue: null, shy: -1, fib: -1, quirks: [] };
+  if (cfg.twist === 'glue') { const i = Math.floor(r() * (n - 1)); pz.glue = [secret[i], secret[i + 1]]; }
+  if (cfg.twist === 'shy') pz.shy = members[Math.floor(r() * n)];
+  if (cfg.twist === 'flip' || cfg.twist === 'fib') pz.fib = members[Math.floor(r() * n)];
+  /* Linelings the twist names are known to be in the parade */
+  const known = pz.known = [].concat(pz.glue || [], pz.shy >= 0 ? [pz.shy] : [], pz.twist === 'flip' ? [pz.fib] : []);
+  /* how much each clue narrows things down, measured on a fixed sample of lines */
+  let sample = [];
+  for (let i = 0; sample.length < 3000 && i < 60000; i++) {
+    const l = randomLine(cast, n, r), p = posOf(l);
+    if (!twistOk(pz, p)) continue;
+    sample.push(p);
+  }
+  const pool = shuffle(allQuirks(cast).concat(benchQuirks(cast)).filter(q => qTrue(q, pos, n)), r), used = {};
+  for (const q of pool) {
+    if (pz.quirks.length >= cfg.q) break;
+    if (used[q.t]) continue;
+    const who = [q.a, q.b, q.c].filter(k => k !== undefined);
+    if (pz.glue && who.filter(k => k === pz.glue[0] || k === pz.glue[1]).length > 1) continue;
+    if ((q.t === 'in' || q.t === 'out' || q.t === 'xor') && who.some(k => known.includes(k))) continue;
+    const keep = sample.filter(p => qTrue(q, p, n)), f = keep.length / sample.length;
+    if (f < 0.3 || f > 0.75) continue;
+    pz.quirks.push(q);
+    used[q.t] = 1;
+    sample = keep;
+  }
+  let start, guard = 0;
+  do {
+    const rest = shuffle(cast.filter(k => !known.includes(k)), r);
+    start = shuffle(known.concat(rest.slice(0, n - known.length)), r);
+    if (pz.glue) { start = start.filter(k => k !== pz.glue[1]); start.splice(start.indexOf(pz.glue[0]) + 1, 0, pz.glue[1]); }
+  } while (start.join('') === secret.join('') && ++guard < 60);
+  pz.start = start;
+  return pz;
+}
+
+/* does a line follow the day's rules: named Linelings in the parade, the pair hand in hand? */
+function twistOk(pz, pos) {
+  for (const k of pz.known) if (pos[k] < 0) return false;
+  return !pz.glue || (pos[pz.glue[0]] >= 0 && pos[pz.glue[1]] - pos[pz.glue[0]] === 1);
+}
+/* what a check shows: marks for lit gaps (fog: sorted, so you can't tell which gap) */
+function observe(pz, line, lit) {
+  const solved = line.join('') === pz.secret.join(''), pos = posOf(pz.secret);
+  let marks = lit.map(i => markFor(pos, line[i], line[i + 1], pz.fib));
+  if (pz.twist === 'fog') fogSort(marks);
+  return { line: line.slice(), lit: lit.slice(), marks, solved };
+}
+/* does an answer (positions pos, fibber f) give exactly this observation? */
+function fits(pos, f, ob, fog, n) {
+  let same = true;
+  for (let i = 0; i < n; i++) if (pos[ob.line[i]] !== i) { same = false; break; }
+  if (same !== ob.solved) return false;
+  if (ob.solved) return true;
+  const L = ob.lit.length;
+  if (!fog) {
+    for (let j = 0; j < L; j++) { const i = ob.lit[j]; if (markFor(pos, ob.line[i], ob.line[i + 1], f) !== ob.marks[j]) return false; }
+    return true;
+  }
+  const ms = new Array(L);
+  for (let j = 0; j < L; j++) { const i = ob.lit[j]; ms[j] = markFor(pos, ob.line[i], ob.line[i + 1], f); }
+  fogSort(ms);
+  for (let j = 0; j < L; j++) if (ms[j] !== ob.marks[j]) return false;
+  return true;
+}
+/* possible answers: lines (and, on Fibber days, who the fibber is). A generator: the page runs it a little at a time. */
+function* initStatesGen(pz) {
+  if (pz._init) return pz._init;
+  const o = {};
+  yield* arrangements(pz, pos => twistOk(pz, pos) && pz.quirks.every(q => qTrue(q, pos, pz.n)), o);
+  const S = o.S, sp = [], sf = [];
+  for (let p = 0; p < S.P; p++) {
+    if (pz.twist === 'fib') { const mem = Array.from(S.line.subarray(p * S.n, p * S.n + S.n)).sort((a, b) => a - b); for (const f of mem) { sp.push(p); sf.push(f); } }
+    else { sp.push(p); sf.push(pz.fib); }
+  }
+  pz._init = { S, sp: Int32Array.from(sp), sf: Int8Array.from(sf) };
+  return pz._init;
+}
+function initStates(pz) { const it = initStatesGen(pz); let x; do x = it.next(); while (!x.done); return x.value; }
+function filterStates(pz, st, obs) {
+  const fog = pz.twist === 'fog', sp = [], sf = [], S = st.S;
+  for (let s = 0; s < st.sp.length; s++) {
+    const pos = S.pos.subarray(st.sp[s] * ALL, st.sp[s] * ALL + ALL);
+    let ok = true;
+    for (const ob of obs) if (!fits(pos, st.sf[s], ob, fog, pz.n)) { ok = false; break; }
+    if (ok) { sp.push(st.sp[s]); sf.push(st.sf[s]); }
+  }
+  return { S, sp: Int32Array.from(sp), sf: Int8Array.from(sf) };
+}
+function distinctPerms(st) { const seen = new Set(); for (let i = 0; i < st.sp.length; i++) seen.add(st.sp[i]); return Array.from(seen); }
+function distinctCount(st) { let c = 0, last = -1; for (let i = 0; i < st.sp.length; i++) if (st.sp[i] !== last) { c++; last = st.sp[i]; } return c; }
+/* is this line still a possible answer? null if yes, else which clue or check it goes against */
+function lineProblem(pz, line, obs) {
+  const pos = posOf(line);
+  for (const k of pz.known) if (pos[k] < 0) return { known: k };
+  if (pz.glue && pos[pz.glue[1]] - pos[pz.glue[0]] !== 1) return { glue: 1 };
+  for (const q of pz.quirks) if (!qTrue(q, pos, pz.n)) return { q };
+  const fogd = pz.twist === 'fog', fibs = pz.twist === 'fib' ? line.slice().sort((a, b) => a - b) : [pz.fib];
+  if (fibs.some(f => obs.every(ob => fits(pos, f, ob, fogd, pz.n)))) return null;
+  let r = 0;
+  for (; r < obs.length; r++) if (!fibs.some(f => obs.slice(0, r + 1).every(ob => fits(pos, f, ob, fogd, pz.n)))) break;
+  return { r: Math.min(r, obs.length - 1) };
+}
+
+/* lantern choices and projections */
+function subsets(arr, k) {
+  const out = [], cur = [];
+  (function go(i) {
+    if (cur.length === k) { out.push(cur.slice()); return; }
+    for (let j = i; j < arr.length; j++) { cur.push(arr[j]); go(j + 1); cur.pop(); }
+  })(0);
+  return out;
+}
+const PROJ = {};
+function projTable(n, lit, fog) {
+  const key = n + '|' + lit.join(',') + '|' + (fog ? 1 : 0);
+  if (PROJ[key]) return PROJ[key];
+  const G = n - 1, size = Math.pow(4, G), t = new Uint8Array(size);
+  for (let c = 0; c < size; c++) {
+    const m = [];
+    let x = c;
+    for (let g = 0; g < G; g++) { m.push(x % 4); x = Math.floor(x / 4); }
+    if (fog) { const cn = [0, 0, 0, 0]; for (const i of lit) cn[m[i]]++; t[c] = cn[1] + 5 * cn[2] + 25 * cn[3]; }
+    else { let v = 0; for (let j = lit.length - 1; j >= 0; j--) v = v * 4 + m[lit[j]]; t[c] = v; }
+  }
+  return (PROJ[key] = t);
+}
+
+/* the bot: tries only possible lines, and lights the gaps that split the possibilities most evenly
+   (judged on a fixed sample when there are very many). A generator, so the page can run it a little at a time. */
+const LIMIT = 6000;
+function* botChoose(pz, st, r) {
+  const n = pz.n, S = st.S, fog = pz.twist === 'fog', N = st.sp.length;
+  const perms = distinctPerms(st), M = N > 3000 ? 40 : 120;
+  let cand = perms;
+  if (perms.length > M) {
+    const a = perms.slice();
+    for (let i = 0; i < M; i++) { const j = i + Math.floor(r() * (a.length - i)), t = a[i]; a[i] = a[j]; a[j] = t; }
+    cand = a.slice(0, M);
+  }
+  let pick = null, NS = N;
+  if (pz.v === 3 && N > LIMIT) { pick = new Int32Array(LIMIT); for (let i = 0; i < LIMIT; i++) pick[i] = Math.floor(r() * N); NS = LIMIT; }
+  const full = new Int32Array(NS), win = new Uint8Array(NS), cnt = new Int32Array(256), g = new Array(n);
+  let best = null;
+  for (const gp of cand) {
+    for (let i = 0; i < n; i++) g[i] = S.line[gp * n + i];
+    let wins = 0;
+    for (let t = 0; t < NS; t++) {
+      const s = pick ? pick[t] : t, b = st.sp[s] * ALL, f = st.sf[s];
+      let code = 0, mul = 1, same = true;
+      for (let i = 0; i + 1 < n; i++) {
+        const x = g[i], y = g[i + 1], px = S.pos[b + x], py = S.pos[b + y];
+        let m;
+        if (px < 0 || py < 0) { m = 3; same = false; }
+        else { let d = py - px; if (d !== 1) same = false; if (f === x || f === y) d = -d; m = d === 1 ? 2 : d > 1 ? 1 : 0; }
+        code += m * mul;
+        mul *= 4;
+      }
+      full[t] = code;
+      win[t] = same ? 1 : 0;
+      if (same) wins++;
+    }
+    const allowed = allowedGaps(pz, g);
+    for (const lit of subsets(allowed, Math.min(pz.k, allowed.length))) {
+      const tb = projTable(n, lit, fog);
+      cnt.fill(0);
+      for (let t = 0; t < NS; t++) if (!win[t]) cnt[tb[full[t]]]++;
+      let sc = wins * wins;
+      for (let o = 0; o < 256; o++) sc += cnt[o] * cnt[o];
+      if (!best || sc < best.sc) best = { sc, line: g.slice(), lit };
+    }
+    yield;
+  }
+  return best;
+}
+function* botRun(pz) {
+  const r = rng(hash('bot/' + pz.seed));
+  let st = yield* initStatesGen(pz);
+  const path = [distinctCount(st)];
+  for (let t = 1; t <= pz.tries + 3; t++) {
+    const ch = yield* botChoose(pz, st, r);
+    const ob = observe(pz, ch.line, ch.lit);
+    if (ob.solved) return { tries: t, path };
+    st = filterStates(pz, st, [ob]);
+    path.push(distinctCount(st));
+    yield;
+  }
+  return { tries: 0, path };
+}
+function botPlaySync(pz) { const it = botRun(pz); let x; do x = it.next(); while (!x.done); return x.value; }
+/* ===== end of rules engine ===== */
+
+/* ===== the page ===== */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const root = document.documentElement;
+const EPOCH = Date.UTC(2026, 11, 14);
+const LS = 'linelings.v2', LS1 = 'linelings.v1';
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const WORD = ['wrong order', 'in order', 'linked', 'not both in the parade'];
+const PRAISE = ['Unbelievable!', 'Brilliant!', 'Superb!', 'Great job!', 'Nicely done!', 'Well played!'];
+const WEEK = ['none', 'glue', 'shy', 'fog', 'flip', 'fib', 'big'];
+const DAYNAME = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const TYPES = { starter: STARTER, none: DAYS[0], glue: DAYS[1], shy: DAYS[2], fog: DAYS[3], flip: DAYS[4], fib: DAYS[5], big: DAYS[6] };
+const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const TNAME = { starter: 'Starter', none: 'Warm-up', glue: 'Hand in hand', shy: 'Shy', fog: 'Fog', flip: 'Topsy-turvy', fib: 'Fibber', big: 'Big parade' };
+const WEEKTXT = {
+  none: 'No twist. Four lanterns.',
+  glue: 'Two Linelings hold hands and move together. Three lanterns.',
+  shy: 'The gaps next to the shy Lineling can’t be lit. Four lanterns.',
+  fog: 'Four lanterns and four clues, but the fog hides which gap got which mark.',
+  flip: 'Marks next to the upside-down Lineling are flipped. Four lanterns.',
+  fib: 'One Lineling’s marks are flipped, and you don’t know whose. Three lanterns, eight tries.',
+  big: 'Eight Linelings in line and two on the bench. Four lanterns, eight tries.'
+};
+
+/* ---------- the Linelings ---------- */
+function poly(cx, cy, n, R, r, rot) {
+  let p = '';
+  for (let i = 0; i < n; i++) {
+    const t = rot + i * 2 * Math.PI / n, q = r && i % 2 ? r : R;
+    p += (i ? 'L' : 'M') + (cx + q * Math.cos(t)).toFixed(1) + ' ' + (cy + q * Math.sin(t)).toFixed(1);
+  }
+  return p + 'Z';
+}
+const CR = [
+  { name: 'Pip', what: 'red ball', col: '#ff5a5f', d: 'M50 18a36 36 0 1 1 0 72a36 36 0 1 1 0-72z', ey: 50, ex: 11, my: 66 },
+  { name: 'Bo', what: 'orange box', col: '#ff9f1c', d: 'M30 22h40a16 16 0 0 1 16 16v34a16 16 0 0 1-16 16H30a16 16 0 0 1-16-16V38a16 16 0 0 1 16-16z', ey: 48, ex: 12, my: 65 },
+  { name: 'Kiki', what: 'pink rice ball', col: '#ff7eb6', d: 'M50 14c6 0 10 3 13 9l23 47c5 10-1 18-11 18H25c-10 0-16-8-11-18l23-47c3-6 7-9 13-9z', ey: 60, ex: 10, my: 75 },
+  { name: 'Lu', what: 'blue bean', col: '#3d9bff', d: 'M50 10c15 0 24 10 24 24v32c0 14-9 22-24 22s-24-8-24-22V34c0-14 9-24 24-24z', ey: 40, ex: 9.5, my: 57 },
+  { name: 'Zed', what: 'purple star', col: '#9d6bff', d: poly(50, 56, 10, 42, 23, -Math.PI / 2), ey: 55, ex: 9, my: 69 },
+  { name: 'Tam', what: 'teal hexagon', col: '#1fc7b6', d: poly(50, 53, 6, 37, 0, -Math.PI / 2), ey: 50, ex: 11, my: 66 },
+  { name: 'Mo', what: 'brown gumdrop', col: '#c0804f', d: 'M14 87c-3 0-4-2-4-5V64c0-24 18-42 40-42s40 18 40 42v18c0 3-1 5-4 5z', ey: 57, ex: 12, my: 72 },
+  { name: 'Puff', what: 'white ghost', col: '#f7f3ea', d: 'M22 86V48c0-18 12-32 28-32s28 14 28 32v38c0 3-3 4-5 2l-6-6-6 6c-2 2-4 2-6 0l-5-6-5 6c-2 2-4 2-6 0l-6-6-6 6c-2 2-5 1-5-2z', ey: 46, ex: 10, my: 61 },
+  { name: 'Dot', what: 'yellow drop', col: '#ffd84d', d: 'M50 12c6 9 30 33 30 50a30 28 0 0 1-60 0c0-17 24-41 30-50z', ey: 60, ex: 11, my: 74 },
+  { name: 'Fen', what: 'green sprout', col: '#7fd35b', d: 'M16 61a34 27 0 1 0 68 0a34 27 0 1 0-68 0zM47 35c-2-11 5-21 17-24 4-1 9-1 12 1-1 10-7 19-17 22-5 2-9 2-12 1z', ey: 58, ex: 11, my: 72 }
+];
+function sprite(c, k) {
+  const a = 50 - c.ex, b = 50 + c.ex, y = c.ey, m = c.my;
+  return '<svg class="sp" viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
+    '<ellipse class="gs" cx="50" cy="92" rx="29" ry="5"/><g class="fl">' +
+    `<g clip-path="url(#cp${k})"><path d="${c.d}" fill="${c.col}"/><ellipse class="shd" cx="78" cy="92" rx="52" ry="34"/><ellipse class="hl" cx="26" cy="16" rx="30" ry="17"/></g>` +
+    `<path class="ol" d="${c.d}"/>` +
+    `<g class="eyes"><ellipse class="wh" cx="${a}" cy="${y}" rx="7.6" ry="8.8"/><ellipse class="wh" cx="${b}" cy="${y}" rx="7.6" ry="8.8"/>` +
+    `<circle class="pu" cx="${a - 2.3}" cy="${y + 0.8}" r="4.4"/><circle class="pu" cx="${b - 2.3}" cy="${y + 0.8}" r="4.4"/>` +
+    `<circle class="gl" cx="${a - 3.9}" cy="${y - 1.7}" r="1.6"/><circle class="gl" cx="${b - 3.9}" cy="${y - 1.7}" r="1.6"/></g>` +
+    `<ellipse class="ck" cx="${a - 5}" cy="${m - 1}" rx="5" ry="3"/><ellipse class="ck" cx="${b + 5}" cy="${m - 1}" rx="5" ry="3"/>` +
+    `<path class="m1" d="M44 ${m}q6 6 12 0"/><ellipse class="m2" cx="50" cy="${m + 1.5}" rx="3.6" ry="4.4"/></g></svg>`;
+}
+$('#defs').innerHTML = CR.map((c, k) => `<clipPath id="cp${k}"><path d="${c.d}"/></clipPath>`).join('');
+const SPR = CR.map(sprite);
+const ICON = [
+  '<svg viewBox="0 0 24 24"><path d="M5 9h12.5M14.5 6l3 3-3 3M19 15H6.5M9.5 12l-3 3 3 3"/></svg>',
+  '<svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="18.5" cy="12" r="2.2"/></svg>',
+  '<svg viewBox="0 0 24 24"><rect x="2.5" y="8" width="11" height="8" rx="4"/><rect x="10.5" y="8" width="11" height="8" rx="4"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M9.5 6.5l5.5 5.5-5.5 5.5"/></svg>'
+];
+const BENCHI = '<svg viewBox="0 0 24 24"><path d="M3 11.5h18M4.5 7.5h15"/><path d="M6 11.5v6M18 11.5v6M7 7.5v4M17 7.5v4"/></svg>';
+const HEARTP = 'M12 20.5s-7.5-4.6-7.5-10.4A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.7c0 5.8-7.5 10.4-7.5 10.4z';
+const HEART = `<svg viewBox="0 0 24 24"><path d="${HEARTP}"/></svg>`;
+const LAMP = '<svg viewBox="0 0 24 24"><path d="M12 1.6v2.6"/><rect x="9" y="4.2" width="6" height="2.3" rx="1"/><ellipse class="lb" cx="12" cy="12.6" rx="6.3" ry="6.3"/><path d="M6.4 10.2h11.2M6.4 15h11.2" opacity=".5"/><rect x="9" y="18.8" width="6" height="2.3" rx="1"/></svg>';
+const QMARK = '<svg viewBox="0 0 24 24"><path d="M9.2 9.3a2.9 2.9 0 1 1 4 2.7c-.8.3-1.2 1-1.2 1.8v.4"/><path d="M12 17.3v.3"/></svg>';
+const CLOUD = '<svg viewBox="0 0 24 24"><path d="M7 19h10.5a4.5 4.5 0 0 0 .3-9 6 6 0 0 0-11.5 1.6A3.7 3.7 0 0 0 7 19z"/></svg>';
+const SUN = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>';
+const TICON = {
+  starter: SUN, none: SUN,
+  glue: `<svg viewBox="0 0 24 24"><path d="${HEARTP}"/></svg>`,
+  shy: '<svg viewBox="0 0 24 24"><path d="M3.5 10.5c2.6 3.2 5.4 4.8 8.5 4.8s5.9-1.6 8.5-4.8"/><path d="M6.6 14.2l-1.4 2.2M12 15.4v2.6M17.4 14.2l1.4 2.2"/></svg>',
+  fog: '<svg viewBox="0 0 24 24"><path d="M7 16.5h10.5a4.2 4.2 0 0 0 .3-8.4 5.8 5.8 0 0 0-11.2 1.5A3.5 3.5 0 0 0 7 16.5z"/><path d="M5 20h9M16.5 20h2.5"/></svg>',
+  flip: '<svg viewBox="0 0 24 24"><path d="M19.5 11a7.5 7.5 0 0 0-13.6-4.3M4.5 13a7.5 7.5 0 0 0 13.6 4.3"/><path d="M5.2 2.8v4.1h4.1M18.8 21.2v-4.1h-4.1"/></svg>',
+  fib: '<svg viewBox="0 0 24 24"><path d="M5 4.5h14a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-6.5l-4.5 3.6v-3.6H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/><path d="M10.2 8.9a1.9 1.9 0 1 1 2.6 1.8c-.6.2-.9.7-.9 1.3"/><path d="M12 14.1v.1"/></svg>',
+  big: '<svg viewBox="0 0 24 24"><circle cx="4.5" cy="11" r="2"/><circle cx="9.5" cy="11" r="2"/><circle cx="14.5" cy="11" r="2"/><circle cx="19.5" cy="11" r="2"/><path d="M2.5 17h19"/></svg>'
+};
+
+/* ---------- days ---------- */
+function dayIdx(d) { d = d || new Date(); return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - EPOCH) / 864e5) + 1; }
+function dayDate(idx) { const u = new Date(EPOCH + (idx - 1) * 864e5); return new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate()); }
+function weekday(idx) { return ((idx - 1) % 7 + 7) % 7; }
+function dayType(idx) { return WEEK[weekday(idx)]; }
+/* No. 1 was played with the first rules (no bench); the bench arrives with No. 2.
+   A day someone had already started with the first rules (a saved game without the bench mark) keeps them. */
+function cfgFor(idx, rec) { return (idx <= 1 || (rec && rec.g.length && !rec.b) ? DAYS2 : DAYS)[weekday(idx)]; }
+
+/* ---------- saved progress ---------- */
+const GRE = /^([0-9]{5,8})-([0-6]{0,5})$/;
+function blank() { return { v: 2, d: {}, c: {}, par: {}, pb: {}, s: { hints: 1, hard: 0, cb: 0 }, seen: 0, tw: {}, p: null }; }
+/* a saved game: "b" (played with the bench), then line-lanterns for each check, "+" if solved, "!" if in hard mode */
+function parseRec(v) {
+  const out = { g: [], h: false, w: false, b: false };
+  if (typeof v !== 'string' || !v || v.length > 140) return out;
+  let s = v;
+  if (s[0] === 'b') { out.b = true; s = s.slice(1); }
+  while (/[!+]$/.test(s)) { if (s.endsWith('!')) out.h = true; else out.w = true; s = s.slice(0, -1); }
+  for (const part of s.split('.')) {
+    const m = GRE.exec(part);
+    if (!m || out.g.length >= 8) break;
+    out.g.push({ line: Array.from(m[1], Number), lit: Array.from(m[2], Number) });
+  }
+  return out;
+}
+function recStr(gs, h, w, b) { return (b ? 'b' : '') + gs.map(x => x.line.join('') + '-' + x.lit.join('')).join('.') + (w ? '+' : '') + (h ? '!' : ''); }
+function cleanRec(v) { const r = parseRec(v); return r.g.length ? recStr(r.g, r.h, r.w, r.b) : ''; }
+function cleanPar(m) { const out = {}; if (m && typeof m === 'object') for (const k of Object.keys(m)) { const v = m[k]; if (isDay(k) && Number.isInteger(v) && v >= 1 && v <= 12) out[k] = v; } return out; }
+const isDay = k => /^-?\d{1,6}$/.test(k);
+function sanitize(o) {
+  const b = blank();
+  if (!o || typeof o !== 'object' || o.v !== 2) return b;
+  if (o.d && typeof o.d === 'object') for (const k of Object.keys(o.d)) { const r = isDay(k) && cleanRec(o.d[k]); if (r) b.d[k] = r; }
+  if (o.c && typeof o.c === 'object') for (const k of Object.keys(o.c)) if (isDay(k) && typeof o.c[k] === 'string' && GRE.test(o.c[k])) b.c[k] = o.c[k];
+  b.par = cleanPar(o.par);
+  b.pb = cleanPar(o.pb);
+  if (o.s && typeof o.s === 'object') for (const k of ['hints', 'hard', 'cb']) if (k in o.s) b.s[k] = o.s[k] ? 1 : 0;
+  b.seen = o.seen ? 1 : 0;
+  if (o.tw && typeof o.tw === 'object') for (const t of Object.keys(TYPES).concat('bench')) if (o.tw[t]) b.tw[t] = 1;
+  const p = o.p;
+  /* a practice line from before the bench (no r: 3) can't be continued under the new rules */
+  if (p && typeof p === 'object' && p.r === 3 && Object.prototype.hasOwnProperty.call(TYPES, p.t) && typeof p.s === 'string' && p.s.length < 40)
+    b.p = { r: 3, t: p.t, s: p.s, g: cleanRec(p.g), c: typeof p.c === 'string' && GRE.test(p.c) ? p.c : '' };
+  return b;
+}
+function mergeDays(into, from) {
+  let changed = false;
+  for (const k of Object.keys(from)) {
+    const a = parseRec(into[k]), b = parseRec(from[k]);
+    if (b.g.length > a.g.length || (b.g.length === a.g.length && b.w && !a.w)) { into[k] = from[k]; changed = true; }
+  }
+  return changed;
+}
+function mergePar(into, from) { let changed = false; for (const k of Object.keys(from || {})) if (!into[k]) { into[k] = from[k]; changed = true; } return changed; }
+function readLocal() {
+  try {
+    const t = localStorage.getItem(LS);
+    if (t) return sanitize(JSON.parse(t));
+    const old = localStorage.getItem(LS1);
+    if (old) { const o = JSON.parse(old), b = blank(); if (o && o.s) for (const k of ['hints', 'hard', 'cb']) if (k in o.s) b.s[k] = o.s[k] ? 1 : 0; return b; }
+  } catch (e) { /* no storage */ }
+  return null;
+}
+function persist() { try { localStorage.setItem(LS, JSON.stringify(store)); } catch (e) { /* storage unavailable: play on without saving */ } }
+
+/* ---------- game state ---------- */
+let store = blank(), game = null, busy = false, drag = null, carry = null, lastPtr = -1e9, moved = false, syncT = 0, toastT = 0, booted = false, parJob = 0;
+
+function validLine(pz, line) {
+  if (!line || line.length !== pz.n || new Set(line).size !== pz.n || !line.every(k => pz.cast.includes(k))) return false;
+  return twistOk(pz, posOf(line));
+}
+function pruneLit(pz, line, lit) { const al = allowedGaps(pz, line); return Array.from(new Set(lit)).filter(i => al.includes(i)).sort((a, b) => a - b).slice(0, needLit(pz, line)); }
+function defaultLit(pz, line) {
+  const al = allowedGaps(pz, line), need = needLit(pz, line), out = [];
+  for (let j = 0; j < need; j++) out.push(al[Math.floor((j + 0.5) * al.length / need)]);
+  return Array.from(new Set(out)).sort((a, b) => a - b);
+}
+function newGame(o) {
+  const pz = o.pz;
+  const g = { mode: o.mode, idx: o.idx, type: o.type, pz, n: pz.n, max: pz.tries, h: false, obs: [], done: 0, undo: [], sel: null, fk: null, par: null, botPath: null, path: null, fibShown: false, bench: [] };
+  const r = parseRec(o.rec);
+  for (const x of r.g) {
+    if (g.obs.length >= g.max || !validLine(pz, x.line)) break;
+    const lit = Array.from(new Set(x.lit)).sort((a, b) => a - b), al = allowedGaps(pz, x.line);
+    if (lit.length !== needLit(pz, x.line) || !lit.every(i => al.includes(i))) break;
+    const ob = observe(pz, x.line, lit);
+    g.obs.push(ob);
+    if (ob.solved) break;
+  }
+  g.h = r.h && g.obs.length > 0;
+  const last = g.obs[g.obs.length - 1];
+  g.done = last && last.solved ? 1 : g.obs.length >= g.max ? 2 : 0;
+  g.fibShown = !!g.done;
+  const m = typeof o.cur === 'string' && GRE.exec(o.cur);
+  let cur = m ? Array.from(m[1], Number) : null, lit = m ? Array.from(m[2], Number) : null;
+  if (!validLine(pz, cur)) { cur = (last ? last.line : pz.start).slice(); lit = last ? last.lit.slice() : null; }
+  g.cur = cur;
+  g.bench = pz.cast.filter(k => !cur.includes(k));
+  g.lit = lit ? pruneLit(pz, cur, lit) : defaultLit(pz, cur);
+  g.fk = cur[0];
+  return g;
+}
+function loadDaily() {
+  const idx = dayIdx(), type = dayType(idx);
+  game = newGame({ mode: 'daily', idx, type, pz: makePuzzle('d' + idx, cfgFor(idx, parseRec(store.d[idx]))), rec: store.d[idx], cur: store.c[idx] });
+  afterLoad();
+}
+function seedStr() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function loadPractice(fresh, type) {
+  if (!store.p || fresh) store.p = { r: 3, t: type || (store.p && store.p.t) || 'starter', s: seedStr(), g: '', c: '' };
+  const p = store.p;
+  game = newGame({ mode: 'practice', type: p.t, pz: makePuzzle('p' + p.s, TYPES[p.t]), rec: p.g, cur: p.c });
+  afterLoad();
+}
+/* pars for days played with the bench are kept apart from pars of days with the first rules */
+function parMap(pz) { return pz.v === 3 ? store.pb : store.par; }
+function afterLoad() { moved = isMoved(); if (game.mode === 'daily' && parMap(game.pz)[game.idx]) game.par = parMap(game.pz)[game.idx]; startPar(); }
+function isMoved() { return game.obs.length > 0 || game.cur.join('') !== game.pz.start.join(''); }
+function saveGame() {
+  const rec = game.obs.length ? recStr(game.obs, game.h, game.done === 1, game.pz.v === 3) : '';
+  const cur = game.cur.join('') + '-' + game.lit.join('');
+  if (game.mode === 'daily') { if (rec) store.d[game.idx] = rec; store.c = {}; store.c[game.idx] = cur; }
+  else if (store.p) { store.p.g = rec; store.p.c = cur; }
+  persist();
+}
+
+/* ---------- par: the bot plays the same line, a little at a time ---------- */
+function startPar() {
+  const job = ++parJob, g = game, it = botRun(g.pz);
+  const step = () => {
+    if (job !== parJob) return;
+    const t0 = performance.now();
+    let x;
+    try { do x = it.next(); while (!x.done && performance.now() - t0 < 12); }
+    catch (e) { return; }
+    if (!x.done) { setTimeout(step, 0); return; }
+    g.par = x.value.tries || null;
+    g.botPath = x.value.path;
+    const pm = parMap(g.pz);
+    if (g.mode === 'daily' && g.par && pm[g.idx] !== g.par) { pm[g.idx] = g.par; persist(); }
+    if (g === game) { updateDay(); if ($('#dStats').open) renderStats(); }
+  };
+  setTimeout(step, 60);
+}
+function playerPath() {
+  const g = game;
+  if (g.path && g.path.len === g.obs.length) return g.path.v;
+  let st = initStates(g.pz);
+  const v = [distinctCount(st)];
+  for (const ob of g.obs) {
+    if (ob.solved) { v.push(0); break; }
+    st = filterStates(g.pz, st, [ob]);
+    v.push(distinctCount(st));
+  }
+  g.path = { len: g.obs.length, v };
+  return v;
+}
+
+/* ---------- sizing ---------- */
+const sz = { cell: 44, gap: 12, pitch: 56 };
+function fit() {
+  if (!game) return;
+  const stage = $('#stage'), W = Math.max(240, stage.clientWidth), n = game.n, rows = game.max, bench = hasBench() && !game.done;
+  const gap = W < 420 ? 8 : W < 560 ? 11 : 14;
+  const wCell = Math.floor((W - 20 - (n - 1) * gap) / n);
+  const top = stage.getBoundingClientRect().top + window.scrollY;
+  const hCell = Math.floor((window.innerHeight - top - 30 - 48 - 108 - 24 - 12 * rows - (bench ? 34 : 0)) / (1.22 * rows + (bench ? 0.8 : 0)));
+  const cell = Math.max(Math.min(34, wCell), Math.min(wCell, 64, hCell));
+  const mk = Math.round(Math.min(30, Math.max(17, cell * 0.46)));
+  sz.cell = cell; sz.gap = gap; sz.pitch = cell + gap;
+  const st = stage.style;
+  st.setProperty('--cell', cell + 'px');
+  st.setProperty('--gapw', gap + 'px');
+  st.setProperty('--pitch', sz.pitch + 'px');
+  st.setProperty('--roww', (n * cell + (n - 1) * gap) + 'px');
+  st.setProperty('--mk', mk + 'px');
+  st.setProperty('--rg', Math.round(cell * 0.22 + 12) + 'px');
+  st.setProperty('--lw', Math.min(44, sz.pitch - 3) + 'px');
+  st.setProperty('--bc', Math.round(cell * 0.8) + 'px');
+}
+function hasBench() { return !!game && game.pz.cast.length > game.n; }
+
+/* on short screens the page scrolls under a sticky footer: keep the line you are working on in view */
+const foot = $('#foot');
+if ('IntersectionObserver' in window) new IntersectionObserver(es => { foot.classList.toggle('stuck', !es[es.length - 1].isIntersecting); }).observe($('#footEnd'));
+function keepInView(smooth) {
+  const act = $('#act'), low = $('#bench') || $('#rail'), how = smooth && !reduced.matches ? 'smooth' : 'auto', fh = foot.offsetHeight + 12;
+  if (act && low) {
+    const a = act.getBoundingClientRect(), b = low.getBoundingClientRect();
+    let dy = 0;
+    if (b.bottom > window.innerHeight - fh) dy = b.bottom - (window.innerHeight - fh);
+    if (a.top - 12 - dy < 0) dy = a.top - 12;
+    if (Math.abs(dy) > 1) window.scrollBy({ top: dy, behavior: how });
+    return;
+  }
+  const t = $('#answer .row') || $$('#board .row.past').pop();
+  if (!t) return;
+  t.style.scrollMarginBottom = fh + 'px';
+  t.style.scrollMarginTop = '12px';
+  t.scrollIntoView({ block: 'nearest', behavior: how });
+}
+
+/* ---------- words ---------- */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nm = k => CR[k].name;
+function who(k) { return `<span class="qn"><i class="mini">${SPR[k]}</i>${nm(k)}</span>`; }
+function qText(q, html) {
+  const w = k => (html ? who(k) : nm(k));
+  switch (q.t) {
+    case 'in': return `${w(q.a)} is in the parade.`;
+    case 'out': return `${w(q.a)} sits on the bench.`;
+    case 'xor': return `Just one of ${w(q.a)} and ${w(q.b)} is in the parade.`;
+    case 'apart': return `${w(q.a)} won’t stand next to ${w(q.b)}.`;
+    case 'side': return `${w(q.a)} and ${w(q.b)} stand side by side.`;
+    case 'before': return `${w(q.a)} stands somewhere in front of ${w(q.b)}.`;
+    case 'gap1': return `Exactly one Lineling stands between ${w(q.a)} and ${w(q.b)}.`;
+    case 'front': return `${w(q.a)} is one of the first three in line.`;
+    case 'back': return `${w(q.a)} is one of the last three in line.`;
+    case 'mid': return `${w(q.a)} doesn’t stand at either end.`;
+    case 'end': return `${w(q.a)} stands at one end of the line.`;
+    case 'between': return `${w(q.a)} stands somewhere between ${w(q.b)} and ${w(q.c)}.`;
+  }
+  return '';
+}
+function twistShort(pz) {
+  const b = pz.cast.length > pz.n;
+  switch (pz.twist) {
+    case 'none': return pz.n === 5 ? `A short line to learn the ropes${b ? ', with one Lineling on the bench' : ''}.` : 'No twist today.';
+    case 'glue': return `${who(pz.glue[0])} and ${who(pz.glue[1])} ${b ? 'are in the parade, hand in hand. They' : 'hold hands and'} move together.`;
+    case 'shy': return `${who(pz.shy)} is ${b ? 'in the parade, but ' : ''}shy: the gaps next to ${nm(pz.shy)} stay dark.`;
+    case 'fog': return 'Fog hides which gap each mark belongs to.';
+    case 'flip': return `${who(pz.fib)} is ${b ? 'in the parade, ' : ''}upside down: marks next to ${nm(pz.fib)} are flipped.`;
+    case 'fib': return `One Lineling${b ? ' in the parade' : ''} has its marks flipped. Who?`;
+    case 'big': return b ? 'Eight Linelings in line, two on the bench.' : 'All eight Linelings are in line.';
+  }
+  return '';
+}
+function twistLong(pz) {
+  const b = pz.cast.length > pz.n, k = NUM[pz.k], t = NUM[pz.tries], cross = b ? ' Crosses are never flipped.' : '';
+  switch (pz.twist) {
+    case 'glue': return `${who(pz.glue[0])} and ${who(pz.glue[1])} ${b ? 'are in today’s parade, holding hands' : 'hold hands today'}. They always move together, and in the answer ${nm(pz.glue[1])} stands right behind ${nm(pz.glue[0])}.${b ? ' Neither of them can sit on the bench.' : ''} You get ${k} lanterns, and the gap between the two always shows a heart.`;
+    case 'shy': return `${who(pz.shy)} ${b ? 'is in today’s parade, but shy' : 'is shy today'}. The gaps right next to ${nm(pz.shy)} can’t be lit, so you’ll have to work out where ${nm(pz.shy)} stands from the other marks.`;
+    case 'fog': return `Fog rolls in. You get ${k} lanterns, and you’ll see the marks they found, but not which gap each one belongs to. Lit gaps show a question mark, and their marks gather in a little cloud under the line.`;
+    case 'flip': return `${who(pz.fib)} is ${b ? 'in today’s parade, ' : ''}standing on its head and sees everything backwards. Every mark next to ${nm(pz.fib)} is flipped: it’s the mark those two would get if they swapped places. So a linked mark there means the two stand side by side the other way round.${cross}`;
+    case 'fib': return `One Lineling${b ? ' in the parade' : ''} is a fibber today. Every mark next to it is flipped: it’s the mark those two would get if they swapped places. You don’t know who it is, so look for marks that don’t add up.${cross} You have ${t} tries.`;
+    case 'big': return b ? `It’s the big parade: eight Linelings are in line today, and only two sit on the bench. You get ${k} lanterns and ${t} tries.` : 'It’s the big parade: all eight Linelings are in line. You still get three lanterns, and you have seven tries.';
+  }
+  return '';
+}
+function pairName(line, i) { return `${nm(line[i])} and ${nm(line[i + 1])}`; }
+function tallyWords(ms) { const c = [0, 0, 0, 0]; ms.forEach(s => { c[s]++; }); return [2, 1, 0, 3].filter(s => c[s]).map(s => `${c[s]} ${WORD[s]}`).join(', '); }
+/* hard mode: say which clue or earlier mark a line goes against */
+function hardWhy(p, line) {
+  if (p.q) return { text: `Hard mode: your line breaks a clue (${qText(p.q, false).replace(/\.$/, '')}).` };
+  if (p.glue) return { text: 'Those two must stay hand in hand.' };
+  if (p.known !== undefined) return { text: `${nm(p.known)} must be in your line today.` };
+  const pz = game.pz, r = p.r, ob = game.obs[r], pos = posOf(line), c = `check ${r + 1}`;
+  if (ob.line.join('') === line.join('')) return { text: `Hard mode: ${c} already showed that this line isn’t the answer.`, r, row: true };
+  if (pz.twist === 'fib') return { text: 'Hard mode: whoever the fibber is, this line doesn’t fit the marks so far.', r, row: true };
+  if (pz.twist === 'fog') {
+    const exp = fogSort(ob.lit.map(i => markFor(pos, ob.line[i], ob.line[i + 1], pz.fib)));
+    return { text: `Hard mode: if this line were the answer, the fog in ${c} would have shown ${tallyWords(exp)}, not ${tallyWords(ob.marks)}.`, r, row: true };
+  }
+  for (let j = 0; j < ob.lit.length; j++) {
+    const i = ob.lit[j], x = ob.line[i], y = ob.line[i + 1], s = ob.marks[j];
+    if (markFor(pos, x, y, pz.fib) === s) continue;
+    const head = `Hard mode: in ${c}, ${nm(x)} and ${nm(y)} got`;
+    if (s === 3) return { text: `${head} “${WORD[3]}”, so at least one of them must sit on the bench.`, r, g: i };
+    if (pos[x] < 0 || pos[y] < 0) return { text: `${head} “${WORD[s]}”, so both of them must be in your line.`, r, g: i };
+    const flip = pz.fib === x || pz.fib === y, a = flip ? y : x, b = flip ? x : y;
+    const must = s === 2 ? `${nm(b)} must stand right behind ${nm(a)}` : s === 1 ? `${nm(b)} must stand somewhere behind ${nm(a)}, but not right behind` : `${nm(b)} must stand somewhere in front of ${nm(a)}`;
+    return { text: `${head} ${flip ? 'a flipped ' : ''}“${WORD[s]}”, so ${must}.`, r, g: i };
+  }
+  return { text: `Hard mode: this line doesn’t fit ${c}.`, r, row: true };
+}
+function flagWhy(w) {
+  if (w.r === undefined) return;
+  const row = $(`#board .row[data-r="${w.r}"]`);
+  if (!row) return;
+  const el = w.g !== undefined ? $$(':scope > .mk', row).find(m => m.style.getPropertyValue('--g') === String(w.g)) : (row.querySelector('.tally') || row);
+  if (!el) return;
+  el.classList.remove('warn');
+  void el.offsetWidth;
+  el.classList.add('warn');
+  setTimeout(() => el.classList.remove('warn'), 2000);
+}
+
+/* ---------- drawing ---------- */
+function bod(k) { return `<div class="bod" style="--bd:${(Math.random() * 7).toFixed(2)}s">${SPR[k]}</div>`; }
+function mark(s, g, extra) { return `<span class="mk s${s}${extra || ''}" style="--g:${g}">${ICON[s]}</span>`; }
+const heartMk = g => `<span class="mk hg" style="--g:${g}">${HEART}</span>`;
+const fogMk = g => `<span class="mk fq" style="--g:${g}">${QMARK}</span>`;
+function tallyHtml(ms) { return `<div class="tally">${CLOUD}${ms.map(s => `<span class="mk s${s}">${ICON[s]}</span>`).join('')}</div>`; }
+function isGlueGap(line, i) { const gl = game.pz.glue; return !!gl && line[i] === gl[0] && line[i + 1] === gl[1]; }
+function crCls(k, showFib) { const pz = game.pz; return (pz.shy === k ? ' shy' : '') + (pz.fib === k && (pz.twist === 'flip' || showFib) ? ' flip' : ''); }
+function rowPast(ob, r, cls) {
+  const pz = game.pz, n = pz.n, fog = pz.twist === 'fog' && !ob.solved, showFib = pz.twist === 'fib' && game.fibShown;
+  let marks = '';
+  if (ob.solved) for (let i = 0; i < n - 1; i++) marks += mark(2, i);
+  else {
+    for (let i = 0; i < n - 1; i++) if (isGlueGap(ob.line, i)) marks += heartMk(i);
+    marks += fog ? ob.lit.map(fogMk).join('') + tallyHtml(ob.marks) : ob.lit.map((i, j) => mark(ob.marks[j], i)).join('');
+  }
+  const lab = `Try ${r + 1}: ${ob.line.map(nm).join(', ')}. ` + (ob.solved ? 'Solved!'
+    : fog ? `Lit gaps: ${ob.lit.map(i => pairName(ob.line, i)).join('; ')}. The fog shows ${tallyWords(ob.marks)}.`
+    : ob.lit.map((i, j) => `${pairName(ob.line, i)}: ${WORD[ob.marks[j]]}`).join('; ') + '. The other gaps stayed dark.');
+  return `<div class="row past${ob.solved ? ' won' : ''}${fog ? ' fogrow' : ''}${cls || ''}" data-r="${r}" role="img" aria-label="${esc(lab)}">` +
+    ob.line.map((k, i) => `<div class="cr${crCls(k, showFib)}" data-k="${k}" style="--i:${i}">${bod(k)}</div>`).join('') + marks + '</div>';
+}
+function benchOf(pz, line) { return pz.cast.filter(k => !line.includes(k)); }
+function benchNote(cls) { const b = benchOf(game.pz, game.pz.secret); return b.length ? `<p class="${cls}">On the bench: ${b.map(who).join(', ')}</p>` : ''; }
+function rowAnswer() {
+  const pz = game.pz;
+  return `<div class="row past sol" role="img" aria-label="${esc('The answer: ' + pz.secret.map(nm).join(', ') + '.')}">` +
+    pz.secret.map((k, i) => `<div class="cr${crCls(k, game.fibShown)}" data-k="${k}" style="--i:${i}">${bod(k)}</div>`).join('') +
+    pz.secret.slice(1).map((_, i) => mark(2, i)).join('') + '</div>';
+}
+function rowActive() {
+  const r = game.obs.length;
+  return `<div class="row active${r ? ' enter' : ''}" id="act" role="group" aria-label="Your line, try ${r + 1} of ${game.max}" aria-describedby="kbd">` +
+    game.cur.map((k, i) => `<button type="button" class="cr${crCls(k, false)}" data-k="${k}" style="--i:${i}">${bod(k)}</button>`).join('') +
+    '<div class="hints"></div></div>';
+}
+function railHtml() {
+  let s = `<div class="rail${game.obs.length ? ' enter' : ''}" id="rail" role="group" aria-label="Lanterns">`;
+  for (let i = 0; i < game.n - 1; i++) s += `<button type="button" class="ln" data-g="${i}" style="--g:${i}"></button>`;
+  return s + '</div>';
+}
+const benchBtn = k => `<button type="button" class="bc" data-k="${k}">${bod(k)}</button>`;
+function benchHtml() {
+  if (!hasBench()) return '';
+  return `<div class="bench${game.obs.length ? ' enter' : ''}" id="bench" role="group" aria-label="Bench" style="--nb:${game.bench.length}"><span class="blbl" aria-hidden="true">Bench</span>` + game.bench.map(benchBtn).join('') + '</div>';
+}
+function rowEmpty() {
+  let s = '<div class="row empty" aria-hidden="true">';
+  for (let i = 0; i < game.n; i++) s += `<span class="slot" style="--i:${i}"></span>`;
+  return s + '</div>';
+}
+function render(reveal) {
+  drag = null;
+  updateDay();
+  fit();
+  let h = '';
+  for (let r = 0; r < game.max; r++) {
+    if (r < game.obs.length) h += rowPast(game.obs[r], r, r === reveal ? ' reveal' : '');
+    else if (r === game.obs.length && !game.done) h += rowActive() + railHtml() + benchHtml();
+    else h += rowEmpty();
+  }
+  $('#board').innerHTML = h;
+  $('#answer').innerHTML = game.done === 2 ? '<p class="lbl">The line was</p>' + rowAnswer() + benchNote('bnote') : '';
+  updateActive();
+  updateUI();
+}
+function updateDay() {
+  const g = game, pz = g.pz;
+  $('#twI').innerHTML = TICON[g.type];
+  $('#twX').innerHTML = `<b>${TNAME[g.type]}</b> ${twistShort(pz)}`;
+  const par = $('#par');
+  par.textContent = g.par ? `Par ${g.par}` : 'Par …';
+  par.setAttribute('aria-label', g.par ? `Par ${g.par}: the bot solved this line in ${g.par} tries` : 'Par is being worked out');
+  $('#qs').innerHTML = pz.quirks.map(q => `<li>${qText(q, true)}<span class="sr qb"></span></li>`).join('');
+  updateQuirks();
+}
+function updateQuirks() {
+  if (!game) return;
+  const pos = posOf(game.cur);
+  $$('#qs li').forEach((li, j) => {
+    const q = game.pz.quirks[j], bad = !game.done && !!q && !qTrue(q, pos, game.n);
+    li.classList.toggle('bad', bad);
+    const s = li.querySelector('.qb');
+    if (s) s.textContent = bad ? ' Your line breaks this clue.' : '';
+  });
+}
+function knowledge() {
+  const K = new Map();
+  game.obs.forEach(ob => { if (!ob.solved) ob.lit.forEach((i, j) => K.set(ob.line[i] + ',' + ob.line[i + 1], ob.marks[j])); });
+  const D = new Map(K);
+  K.forEach((s, key) => { const p = key.split(','), rev = p[1] + ',' + p[0]; if (!K.has(rev)) D.set(rev, s === 3 ? 3 : s === 0 ? 4 : 0); });
+  return D;
+}
+function blockOf(k) { const gl = game.pz.glue; return gl && (k === gl[0] || k === gl[1]) ? gl.slice() : [k]; }
+function updateActive() {
+  const row = $('#act');
+  updateQuirks();
+  if (!row) { updateMsg(); return; }
+  syncMembers();
+  const pz = game.pz, live = drag && drag.on, al = allowedGaps(pz, game.cur);
+  const selB = game.sel !== null ? blockOf(game.sel) : [], carB = carry ? blockOf(carry.k) : [];
+  const onB = game.sel !== null && game.bench.includes(game.sel), inL = game.sel !== null && !onB;
+  for (const b of row.querySelectorAll('.cr')) {
+    const k = +b.dataset.k, i = game.cur.indexOf(k);
+    if (!live) b.style.setProperty('--i', i);
+    b.setAttribute('aria-label', `${nm(k)}, the ${CR[k].what}, place ${i + 1} of ${game.n}` + (pz.shy === k ? ', shy' : '') + (pz.twist === 'flip' && pz.fib === k ? ', upside down' : '') + (pz.glue && pz.glue.includes(k) ? ', holding hands' : '') + (onB ? `. Press Space to swap with ${nm(game.sel)} from the bench` : ''));
+    b.classList.toggle('sel', selB.includes(k));
+    b.classList.toggle('carry', carB.includes(k));
+    b.tabIndex = k === game.fk ? 0 : -1;
+  }
+  let hs = '';
+  game.lit.forEach(i => { if (al.includes(i)) hs += `<span class="glow" style="--g:${i}"></span>`; });
+  const K = store.s.hints && game.obs.length && pz.twist !== 'fog' ? knowledge() : null;
+  for (let i = 0; i + 1 < game.n; i++) {
+    if (isGlueGap(game.cur, i)) { hs += heartMk(i); continue; }
+    const s = K && K.get(game.cur[i] + ',' + game.cur[i + 1]);
+    if (s !== undefined && s !== null && s !== false) hs += mark(s, i, ' ghost');
+  }
+  row.querySelector('.hints').innerHTML = hs;
+  for (const b of $$('#rail .ln')) {
+    const i = +b.dataset.g, glue = isGlueGap(game.cur, i), ok = al.includes(i), on = ok && game.lit.includes(i);
+    const kind = glue ? 'hg' : ok ? 'ln' : 'blk';
+    if (b.dataset.kind !== kind) { b.dataset.kind = kind; b.innerHTML = glue ? HEART : LAMP; }
+    b.classList.toggle('on', on);
+    b.classList.toggle('blk', kind === 'blk');
+    b.classList.toggle('hg', glue);
+    b.setAttribute('aria-pressed', String(on));
+    b.setAttribute('aria-disabled', String(!ok));
+    b.setAttribute('aria-label', glue ? `${pairName(game.cur, i)} hold hands` : !ok ? `Gap between ${pairName(game.cur, i)}: can’t be lit next to shy ${nm(pz.shy)}` : `Lantern ${i + 1}, between ${pairName(game.cur, i)}`);
+  }
+  const bench = $('#bench');
+  if (bench) {
+    bench.style.setProperty('--nb', game.bench.length);
+    for (const b of bench.querySelectorAll('.bc')) {
+      const k = +b.dataset.k;
+      b.setAttribute('aria-label', `${nm(k)}, the ${CR[k].what}, on the bench` + (inL ? `. Swap with ${nm(game.sel)}` : ''));
+      b.setAttribute('aria-pressed', String(game.sel === k));
+      b.classList.toggle('sel', game.sel === k);
+    }
+  }
+  const u = $('#bUndo');
+  if (u) u.disabled = !game.undo.length;
+  updateMsg();
+}
+const BTN = {
+  undo: '<button type="button" class="btn sec" id="bUndo" data-a="undo"><svg viewBox="0 0 24 24"><path d="M9 6.5L4.5 11 9 15.5"/><path d="M5 11h10a5 5 0 0 1 0 10h-3"/></svg>Undo</button>',
+  check: '<button type="button" class="btn pri" id="bCheck" data-a="check">Check line</button>',
+  stats: '<button type="button" class="btn sec" data-a="stats">Statistics</button>',
+  copyP: '<button type="button" class="btn pri" data-a="copy">Copy result</button>',
+  copyS: '<button type="button" class="btn sec" data-a="copy">Copy result</button>',
+  next: '<button type="button" class="btn pri" data-a="new">New line</button>'
+};
+function fibNote() { return game.pz.twist === 'fib' && game.done && game.fibShown ? ` ${nm(game.pz.fib)} was the fibber.` : ''; }
+function brokenQuirk() { const pos = posOf(game.cur); return game.pz.quirks.some(q => !qTrue(q, pos, game.n)); }
+function updateMsg() {
+  const g = game;
+  if (!g) return;
+  const need = needLit(g.pz, g.cur), miss = need - g.lit.length, left = g.max - g.obs.length;
+  let m;
+  if (g.done === 1) m = (g.obs.length === 1 ? 'Solved in one try!' : `Solved in ${g.obs.length} tries!`) + fibNote();
+  else if (g.done === 2) m = 'Out of tries this time.' + fibNote();
+  else if (miss > 0) m = `Light ${miss} more gap${miss > 1 ? 's' : ''} to check.`;
+  else if (!moved && !g.obs.length) m = `Arrange, light ${need} gaps, then check.`;
+  else {
+    const p = store.s.hard && g.obs.length && !g.obs.some(o => o.line.join('') === g.cur.join('')) ? lineProblem(g.pz, g.cur, g.obs) : null;
+    if (p && p.r !== undefined) m = `Hard mode: this line doesn’t fit check ${p.r + 1}.`;
+    else if (brokenQuirk()) m = 'Your line breaks a clue.';
+    else m = left === 1 ? 'Last try!' : `${left} tries left`;
+  }
+  const el = $('#msg');
+  if (el.textContent !== m) el.textContent = m;
+}
+function updateUI() {
+  const daily = game.mode === 'daily';
+  $('#info').textContent = daily
+    ? `No. ${game.idx} · ${dayDate(game.idx).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}`
+    : `Practice · ${TNAME[game.type]}`;
+  $('#mD').setAttribute('aria-pressed', String(daily));
+  $('#mP').setAttribute('aria-pressed', String(!daily));
+  $('#pbar').hidden = daily;
+  if (!daily) $('#pType').value = game.type;
+  $('#ctl').innerHTML = !game.done ? BTN.undo + BTN.check : daily ? BTN.stats + BTN.copyP : BTN.copyS + BTN.next;
+  const u = $('#bUndo');
+  if (u) u.disabled = !game.undo.length;
+  updateMsg();
+}
+
+/* ---------- moving Linelings (a hand-holding pair moves as one) ---------- */
+function blocksOf(line) { const out = []; for (let i = 0; i < line.length; i++) { if (isGlueGap(line, i)) { out.push([line[i], line[i + 1]]); i++; } else out.push([line[i]]); } return out; }
+function moveBlock(line, k, t) { const B = blockOf(k), rest = line.filter(x => !B.includes(x)); rest.splice(t, 0, ...B); return rest; }
+function okInsert(line, k, t) { const B = blockOf(k), gl = game.pz.glue; if (!gl || B.length > 1) return true; return line.filter(x => x !== k).indexOf(gl[1]) !== t; }
+const snapshot = () => ({ cur: game.cur.slice(), lit: game.lit.slice(), bench: game.bench.slice() });
+const blockName = B => B.map(nm).join(' and ');
+function afterMove(msg) {
+  game.sel = null;
+  game.lit = pruneLit(game.pz, game.cur, game.lit);
+  if (game.undo.length > 200) game.undo.shift();
+  moved = true;
+  updateActive();
+  saveGame();
+  say(msg);
+  scheduleDomSync();
+}
+function commitMove(k, t) {
+  const B = blockOf(k);
+  if (t === game.cur.indexOf(B[0])) { updateActive(); return; }
+  game.undo.push(snapshot());
+  game.cur = moveBlock(game.cur, k, t);
+  afterMove(`${blockName(B)} moved to place ${t + 1}`);
+}
+function swapUnits(a, b) {
+  const bl = blocksOf(game.cur), i = bl.findIndex(B => B.includes(a)), j = bl.findIndex(B => B.includes(b));
+  if (i < 0 || j < 0 || i === j) return;
+  game.undo.push(snapshot());
+  const t = bl[i]; bl[i] = bl[j]; bl[j] = t;
+  game.cur = [].concat(...bl);
+  afterMove(`${blockName(bl[j])} and ${blockName(bl[i])} swapped places`);
+}
+/* ---------- the bench ---------- */
+function htmlEl(h) { const t = document.createElement('template'); t.innerHTML = h; return t.content.firstElementChild; }
+const lineEl = k => $(`#act .cr[data-k="${k}"]`);
+const benchEl = k => $(`#bench .bc[data-k="${k}"]`);
+/* why a Lineling in the line can't go to the bench today ('' if it can) */
+function benchWhy(k) {
+  const pz = game.pz;
+  if (pz.glue && pz.glue.includes(k)) return `${nm(pz.glue[0])} and ${nm(pz.glue[1])} hold hands in today’s parade, so neither of them can sit on the bench.`;
+  if (pz.known.includes(k)) return `${nm(k)} is in today’s parade, so ${nm(k)} can’t sit on the bench.`;
+  return '';
+}
+/* make the buttons match who is in line and who is on the bench */
+function syncMembers() {
+  const row = $('#act');
+  if (!row) return;
+  const hints = row.querySelector('.hints');
+  $$('.cr', row).forEach(b => { if (!game.cur.includes(+b.dataset.k)) b.remove(); });
+  game.cur.forEach((k, i) => { if (!lineEl(k)) row.insertBefore(htmlEl(`<button type="button" class="cr${crCls(k, false)}" data-k="${k}" style="--i:${i}">${bod(k)}</button>`), hints); });
+  const bench = $('#bench');
+  if (!bench) return;
+  $$('.bc', bench).forEach(b => { if (!game.bench.includes(+b.dataset.k)) b.remove(); });
+  game.bench.forEach((k, j) => {
+    const b = benchEl(k) || htmlEl(benchBtn(k)), at = bench.children[j + 1] || null;
+    if (b !== at) bench.insertBefore(b, at);
+  });
+}
+/* animate a Lineling from where it was (a screen rectangle) to where it is now */
+function fly(el, from) {
+  if (!el || !from || reduced.matches) return;
+  const to = el.querySelector('.bod').getBoundingClientRect();
+  if (!to.width || !from.width) return;
+  const dx = from.left + from.width / 2 - (to.left + to.width / 2), dy = from.top + from.height / 2 - (to.top + to.height / 2);
+  const base = el.classList.contains('cr') ? 'translateX(calc(var(--i) * var(--pitch))) ' : '';
+  el.style.transition = 'none';
+  el.style.transform = `${base}translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(${(from.width / to.width).toFixed(3)})`;
+  el.style.zIndex = '7';
+  void el.offsetWidth;
+  el.style.transition = '';
+  el.style.transform = '';
+  setTimeout(() => { el.style.zIndex = ''; }, 360);
+}
+/* b comes off the bench and takes l's place in the line; l sits down */
+function swapBench(b, l) {
+  if (!game.bench.includes(b) || !game.cur.includes(l)) return;
+  const why = benchWhy(l);
+  if (why) { game.sel = null; updateActive(); toast(why, 4200); say(why); return; }
+  const fb = benchEl(b), fl = lineEl(l), rb = fb && fb.querySelector('.bod').getBoundingClientRect(), rl = fl && fl.querySelector('.bod').getBoundingClientRect();
+  const foc = document.activeElement, hadFocus = !!(foc && foc.closest && foc.closest('#act, #bench'));
+  game.undo.push(snapshot());
+  const i = game.cur.indexOf(l);
+  game.cur[i] = b;
+  game.bench[game.bench.indexOf(b)] = l;
+  game.fk = b;
+  afterMove(`${nm(b)} came off the bench to place ${i + 1}, and ${nm(l)} sat down on the bench`);
+  fly(lineEl(b), rb);
+  fly(benchEl(l), rl);
+  if (hadFocus && !foc.isConnected) { const n = lineEl(b); if (n) n.focus({ preventScroll: true }); }
+}
+function tapBench(k) {
+  if (busy || game.done || !benchEl(k)) return;
+  if (carry) drop(true);
+  const s = game.sel;
+  if (s === k) game.sel = null;
+  else if (s !== null && game.cur.includes(s)) { swapBench(k, s); return; }
+  else { game.sel = k; say(`${nm(k)} selected. Now choose who ${nm(k)} replaces in your line.`); }
+  updateActive();
+}
+function undo() {
+  if (busy || !game || game.done || !game.undo.length) return;
+  if (carry) drop(false);
+  const s = game.undo.pop();
+  game.cur = s.cur;
+  game.lit = s.lit;
+  game.bench = s.bench;
+  game.sel = null;
+  updateActive();
+  saveGame();
+  say('Move undone');
+  scheduleDomSync();
+}
+function drop(keep) {
+  const c = carry;
+  if (!c) return;
+  carry = null;
+  if (!keep) { game.cur = c.snap.cur; game.lit = c.snap.lit; game.bench = c.snap.bench; updateActive(); scheduleDomSync(); return; }
+  if (c.snap.cur.join('') !== game.cur.join('')) { game.undo.push(c.snap); afterMove(`${nm(c.k)} dropped at place ${game.cur.indexOf(c.k) + 1}`); }
+  else updateActive();
+}
+function focusAt(j) {
+  game.fk = game.cur[j];
+  updateActive();
+  const b = $(`#act .cr[data-k="${game.fk}"]`);
+  if (b) b.focus();
+}
+function scheduleDomSync() { clearTimeout(syncT); syncT = setTimeout(domSync, 340); }
+function domSync() {
+  const row = $('#act');
+  if (!row) return;
+  if (drag) { scheduleDomSync(); return; }
+  const btns = {};
+  row.querySelectorAll('.cr').forEach(b => { btns[b.dataset.k] = b; });
+  const order = game.cur.map(k => btns[k]);
+  if (order.some(b => !b) || order.every((b, i) => row.children[i] === b)) return;
+  const act = document.activeElement, hints = row.querySelector('.hints');
+  order.forEach(b => row.insertBefore(b, hints));
+  if (act && row.contains(act) && document.activeElement !== act) act.focus({ preventScroll: true });
+}
+
+const board = $('#board');
+board.addEventListener('pointerdown', e => {
+  const b = e.target.closest('#act .cr, #bench .bc');
+  if (drag && !drag.b.isConnected) drag = null;
+  if (!b || busy || game.done || drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  const k = +b.dataset.k, onBench = b.classList.contains('bc'), B = onBench ? [k] : blockOf(k), from = onBench ? -1 : game.cur.indexOf(B[0]);
+  drag = { b, k, B, onBench, id: e.pointerId, x0: e.clientX, y0: e.clientY, from, to: from, on: false, els: [], tgt: null };
+  try { b.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+});
+board.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+  if (!drag.on) {
+    if (Math.abs(dx) < 7 && Math.abs(dy) < 7) return;
+    drag.on = true;
+    if (carry) drop(true);
+    game.sel = null;
+    updateActive();
+    drag.els = drag.onBench ? [drag.b] : drag.B.map(lineEl);
+    drag.els.forEach(el => { if (el) el.classList.add('drag'); });
+    $('#act').classList.add('dragging');
+  }
+  e.preventDefault();
+  if (drag.onBench) {
+    /* from the bench: drop it on someone in the line to swap the two */
+    drag.b.style.transform = `translate(${dx}px,${dy}px)`;
+    const r = $('#act').getBoundingClientRect();
+    let t = null;
+    if (e.clientY > r.top - sz.cell * 0.7 && e.clientY < r.bottom + sz.cell * 0.6) t = game.cur[Math.max(0, Math.min(game.n - 1, Math.floor((e.clientX - r.left + sz.gap / 2) / sz.pitch)))];
+    setTgt(t, t === null ? null : lineEl(t));
+    return;
+  }
+  const P = sz.pitch, n = game.n, L = drag.B.length;
+  const x = Math.max(-P * 0.4, Math.min((n - L + 0.4) * P, drag.from * P + dx));
+  /* one Lineling on its own can also be dragged down onto the bench */
+  const bz = L === 1 && !benchWhy(drag.k) ? benchZone() : null;
+  const y = Math.max(-16, Math.min(bz ? Math.max(16, bz.maxY) : 16, dy));
+  drag.els.forEach((el, j) => { if (el) el.style.transform = `translate(${x + j * P}px,${y}px)`; });
+  if (bz && e.clientY > bz.top) {
+    const t = nearestBench(e.clientX);
+    setTgt(t, t === null ? null : benchEl(t));
+    if (drag.to !== drag.from) { drag.to = drag.from; preview(); }
+    return;
+  }
+  setTgt(null, null);
+  let t = Math.max(0, Math.min(n - L, Math.round(x / P)));
+  if (!okInsert(game.cur, drag.k, t)) t = x / P > t ? Math.min(n - L, t + 1) : Math.max(0, t - 1);
+  if (!okInsert(game.cur, drag.k, t)) t = drag.to;
+  if (t !== drag.to) { drag.to = t; preview(); }
+});
+function benchZone() {
+  const bench = $('#bench'), row = $('#act'), one = bench && bench.querySelector('.bc');
+  if (!one || !row) return null;
+  const br = bench.getBoundingClientRect(), c = one.getBoundingClientRect(), rr = row.getBoundingClientRect();
+  return { top: br.top - 4, maxY: c.top + c.height / 2 - rr.top - sz.cell / 2 };
+}
+function nearestBench(x) {
+  let best = null, bd = 1e9;
+  for (const b of $$('#bench .bc')) { const r = b.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - x); if (d < bd) { bd = d; best = +b.dataset.k; } }
+  return best;
+}
+/* show who would be swapped if the Lineling were dropped here */
+function setTgt(k, el) {
+  if (drag) drag.tgt = k;
+  $$('#board .tgt').forEach(x => { if (x !== el) x.classList.remove('tgt', 'no'); });
+  if (el) { el.classList.add('tgt'); el.classList.toggle('no', !!(drag && drag.onBench && benchWhy(k))); }
+}
+function preview() {
+  const line = moveBlock(game.cur, drag.k, drag.to);
+  for (const b of $$('#act .cr')) { const kk = +b.dataset.k; if (!drag.B.includes(kk)) b.style.setProperty('--i', line.indexOf(kk)); }
+}
+function endDrag(commit) {
+  const d = drag;
+  drag = null;
+  if (!d || !d.on) return;
+  lastPtr = performance.now();
+  const row = $('#act');
+  if (row) row.classList.remove('dragging');
+  $$('#board .tgt').forEach(x => x.classList.remove('tgt', 'no'));
+  d.els.forEach(el => { if (el) el.classList.remove('drag'); });
+  if (commit && d.tgt !== null) { if (d.onBench) swapBench(d.k, d.tgt); else swapBench(d.tgt, d.k); }
+  else if (!d.onBench) { if (commit) commitMove(d.k, d.to); else updateActive(); }
+  d.els.forEach(el => { if (el && el.isConnected) el.style.transform = ''; });
+}
+board.addEventListener('pointerup', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (drag.on) { endDrag(true); return; }
+  const k = drag.k, onBench = drag.onBench;
+  drag = null;
+  lastPtr = performance.now();
+  if (onBench) tapBench(k); else tap(k);
+});
+board.addEventListener('pointercancel', e => { if (drag && e.pointerId === drag.id) endDrag(false); });
+board.addEventListener('lostpointercapture', e => { if (drag && e.pointerId === drag.id) endDrag(drag.on); });
+function tap(k) {
+  if (busy || game.done || !lineEl(k)) return;
+  game.fk = k;
+  if (carry) drop(true);
+  if (game.sel !== null && game.bench.includes(game.sel)) { swapBench(game.sel, k); return; }
+  if (game.sel === null) { game.sel = k; say(`${nm(k)} selected. Tap another Lineling to swap.`); }
+  else if (blockOf(game.sel).includes(k)) game.sel = null;
+  else { swapUnits(game.sel, k); return; }
+  updateActive();
+}
+board.addEventListener('click', e => {
+  const ln = e.target.closest('#rail .ln');
+  if (ln) { toggleLamp(+ln.dataset.g); return; }
+  const b = e.target.closest('#act .cr, #bench .bc');
+  /* a pointer tap was already handled on pointerup; a click from the keyboard (detail 0) always counts */
+  if (!b || (e.detail !== 0 && performance.now() - lastPtr < 800)) return;
+  if (b.classList.contains('bc')) tapBench(+b.dataset.k); else tap(+b.dataset.k);
+});
+document.addEventListener('pointerdown', e => {
+  if (game && game.sel !== null && !e.target.closest('#act, #bench')) { game.sel = null; updateActive(); }
+}, true);
+board.addEventListener('focusin', e => {
+  const b = e.target.closest('#act .cr');
+  if (b && game.fk !== +b.dataset.k) { game.fk = +b.dataset.k; updateActive(); }
+});
+board.addEventListener('keydown', e => {
+  const bb = e.target.closest('#bench .bc');
+  if (bb && !busy && !game.done) {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      const all = $$('#bench .bc'), nx = all[all.indexOf(bb) + (e.key === 'ArrowLeft' ? -1 : 1)];
+      if (nx) nx.focus();
+    } else if (e.key === 'Escape' && game.sel !== null) { game.sel = null; updateActive(); say('Nobody selected'); }
+    return;
+  }
+  const b = e.target.closest('#act .cr');
+  if (!b || busy || game.done) return;
+  const k = +b.dataset.k, n = game.n, key = e.key;
+  if (key === 'ArrowLeft' || key === 'ArrowRight' || key === 'Home' || key === 'End') {
+    e.preventDefault();
+    if (carry && blockOf(carry.k).includes(k)) {
+      const bl = blocksOf(game.cur), i = bl.findIndex(B => B.includes(k));
+      let j = key === 'ArrowLeft' ? i - 1 : key === 'ArrowRight' ? i + 1 : key === 'Home' ? 0 : bl.length - 1;
+      j = Math.max(0, Math.min(bl.length - 1, j));
+      if (j === i) return;
+      const B = bl.splice(i, 1)[0];
+      bl.splice(j, 0, B);
+      game.cur = [].concat(...bl);
+      updateActive();
+      say(`${blockName(B)}, place ${game.cur.indexOf(B[0]) + 1}`);
+      scheduleDomSync();
+    } else {
+      const i = game.cur.indexOf(k);
+      let j = key === 'ArrowLeft' ? i - 1 : key === 'ArrowRight' ? i + 1 : key === 'Home' ? 0 : n - 1;
+      j = Math.max(0, Math.min(n - 1, j));
+      if (j !== i) focusAt(j);
+    }
+  } else if (key === ' ' || key === 'Spacebar') {
+    e.preventDefault();
+    if (game.sel !== null && game.bench.includes(game.sel)) { swapBench(game.sel, k); return; }
+    if (carry && blockOf(carry.k).includes(k)) drop(true);
+    else {
+      if (carry) drop(true);
+      game.sel = null;
+      carry = { k, snap: snapshot() };
+      updateActive();
+      say(`${blockName(blockOf(k))} picked up. Use the arrow keys to move, Space to drop, Escape to cancel.`);
+    }
+  } else if (key === 'Escape') {
+    if (carry) { e.preventDefault(); drop(false); say('Move cancelled'); }
+    else if (game.sel !== null) { game.sel = null; updateActive(); }
+  } else if (key === 'Enter') {
+    e.preventDefault();
+    if (carry) drop(true); else check();
+  }
+});
+document.addEventListener('keydown', e => {
+  if (!game || document.querySelector('dialog[open]')) return;
+  const t = e.target, inAct = t.closest && t.closest('#act .cr');
+  if ((e.key === 'z' || e.key === 'Z') && (e.ctrlKey || e.metaKey) && !e.shiftKey) { e.preventDefault(); undo(); return; }
+  if (/^[1-9]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && !(t.closest && t.closest('input, select, textarea, [contenteditable]'))) {
+    if (+e.key < game.n) { e.preventDefault(); toggleLamp(+e.key - 1); }
+    return;
+  }
+  if (inAct) return;
+  if (e.key === 'Enter' && !(t.closest && t.closest('button, a, input, select, textarea, [contenteditable]'))) { e.preventDefault(); check(); }
+});
+
+/* ---------- lanterns ---------- */
+function toggleLamp(i) {
+  if (busy || !game || game.done || !$('#rail') || i < 0 || i >= game.n - 1) return;
+  if (carry) drop(true);
+  const pz = game.pz, line = game.cur;
+  if (isGlueGap(line, i)) { toast(`${nm(pz.glue[0])} and ${nm(pz.glue[1])} hold hands, so that gap is always linked.`, 3000); return; }
+  if (!allowedGaps(pz, line).includes(i)) { toast(`${nm(pz.shy)} is shy: gaps next to ${nm(pz.shy)} can’t be lit.`, 3000); return; }
+  const at = game.lit.indexOf(i), need = needLit(pz, line);
+  if (at >= 0) game.lit.splice(at, 1);
+  else if (game.lit.length >= need) { toast(`All ${need} lanterns are lit. Tap a lit one to take it down first.`, 3000); return; }
+  else { game.lit.push(i); game.lit.sort((a, b) => a - b); }
+  moved = true;
+  updateActive();
+  saveGame();
+  say(`Lantern ${at >= 0 ? 'off' : 'on'} between ${pairName(line, i)}. ${game.lit.length} of ${need} lit.`);
+}
+function nudgeRail() { const r = $('#rail'); if (r) { r.classList.remove('nudge'); void r.offsetWidth; r.classList.add('nudge'); } }
+
+/* ---------- checking a line ---------- */
+function nope(msg, ms) {
+  toast(msg, ms || 3200);
+  say(msg);
+  const row = $('#act');
+  if (row) { row.classList.remove('shake', 'enter'); void row.offsetWidth; row.classList.add('shake'); }
+}
+function spoken(ob, r) {
+  if (ob.solved) return `Try ${r + 1}: solved!`;
+  if (game.pz.twist === 'fog') return `Try ${r + 1}: the fog shows ${tallyWords(ob.marks)}.`;
+  return `Try ${r + 1}: ` + ob.lit.map((i, j) => `${pairName(ob.line, i)}, ${WORD[ob.marks[j]]}`).join('; ');
+}
+function check() {
+  if (busy || !game || game.done || (drag && drag.on)) return;
+  if (carry) drop(true);
+  const pz = game.pz, cur = game.cur.slice(), need = needLit(pz, cur);
+  if (game.lit.length < need) { const m = need - game.lit.length; nope(`Light ${m} more gap${m > 1 ? 's' : ''} first: tap the lanterns under your line.`); nudgeRail(); return; }
+  if (game.obs.some(o => o.line.join('') === cur.join('') && o.lit.join('') === game.lit.join(''))) { nope('You already checked this line with these lanterns.'); return; }
+  if (store.s.hard) { const p = lineProblem(pz, cur, game.obs); if (p) { const w = hardWhy(p, cur); nope(w.text, 5500); flagWhy(w); return; } }
+  const ob = observe(pz, cur, game.lit.slice()), r = game.obs.length;
+  game.h = r ? game.h && !!store.s.hard : !!store.s.hard;
+  game.obs.push(ob);
+  game.path = null;
+  moved = true;
+  game.undo = [];
+  game.sel = null;
+  game.done = ob.solved ? 1 : game.obs.length >= game.max ? 2 : 0;
+  game.fk = game.cur[0];
+  saveGame();
+  if (game.mode === 'daily') cloudPush();
+  const hadFocus = !!(document.activeElement && document.activeElement.closest && document.activeElement.closest('#act, #ctl, #rail'));
+  busy = true;
+  render(r);
+  say(spoken(ob, r));
+  setTimeout(() => keepInView(true), 60);
+  setTimeout(() => { busy = false; finish(r, hadFocus); }, reduced.matches ? 60 : (game.n - 1) * 110 + 480);
+}
+function revealFib() {
+  if (!game || game.fibShown) return;
+  game.fibShown = true;
+  const f = game.pz.fib;
+  $$(`#board .cr[data-k="${f}"], #answer .cr[data-k="${f}"]`).forEach(el => el.classList.add('flip'));
+  toast(`${nm(f)} was the fibber!`, 2600);
+  updateMsg();
+}
+function finish(r, hadFocus) {
+  const fib = game.pz.twist === 'fib' && game.done;
+  if (game.done === 1) {
+    const row = $(`#board .row[data-r="${r}"]`);
+    if (row) row.classList.add('hop');
+    toast(r === game.max - 1 ? 'Just in time!' : r === game.max - 2 ? 'Phew, got it!' : PRAISE[r] || 'Solved!');
+    if (fib) setTimeout(revealFib, 1300);
+    setTimeout(openStats, reduced.matches ? 1200 : fib ? 3600 : 2200);
+  } else if (game.done === 2) {
+    toast('So close! Here is the line.');
+    if (fib) setTimeout(revealFib, 2200);
+    setTimeout(openStats, fib ? 4400 : 2800);
+  } else if (hadFocus) {
+    const b = $(`#act .cr[data-k="${game.fk}"]`);
+    if (b) b.focus({ preventScroll: true });
+  }
+}
+
+/* ---------- statistics, analysis and sharing ---------- */
+function dayResult(k) {
+  const r = parseRec(store.d[k]);
+  if (!r.g.length) return null;
+  if (r.w) return { won: true, n: r.g.length, b: r.b };
+  return r.g.length >= cfgFor(k, r).tries ? { won: false } : null;
+}
+function stats() {
+  const today = dayIdx(), res = {};
+  for (const k of Object.keys(store.d)) { const r = dayResult(+k); if (r) res[+k] = r; }
+  const keys = Object.keys(res).map(Number).sort((a, b) => a - b), dist = [0, 0, 0, 0, 0, 0, 0, 0];
+  let wins = 0, best = 0, run = 0, prev = null, prevWon = false, parDays = 0, parWins = 0;
+  for (const k of keys) {
+    const r = res[k];
+    if (r.won) {
+      wins++;
+      dist[Math.min(r.n, 8) - 1]++;
+      run = prevWon && prev === k - 1 ? run + 1 : 1;
+      best = Math.max(best, run);
+      const pk = (r.b ? store.pb : store.par)[k];
+      if (pk) { parDays++; if (r.n <= pk) parWins++; }
+    } else run = 0;
+    prev = k; prevWon = r.won;
+  }
+  let cur = 0, d = res[today] ? today : today - 1;
+  while (res[d] && res[d].won) { cur++; d--; }
+  return { played: keys.length, pct: keys.length ? Math.round(wins / keys.length * 100) : 0, cur, best, dist, parDays, parWins };
+}
+function isDark() { const t = root.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
+function shareText() {
+  const g = game, cb = store.s.cb, off = isDark() ? '⬛' : '⬜';
+  const SQ = [cb ? '🟪' : '🟥', cb ? '🟦' : '🟨', cb ? '🟧' : '🟩', '❌'];
+  const score = (g.done === 1 ? g.obs.length : 'X') + '/' + g.max + (g.h ? '*' : '');
+  const head = (g.mode === 'daily' ? `Linelings No. ${g.idx} · ${TNAME[g.type]}` : `Linelings practice · ${TNAME[g.type]}`) + '\n' + score + (g.par ? ` · par ${g.par}` : '');
+  const rows = g.obs.map(ob => {
+    const cells = [];
+    for (let i = 0; i < g.n - 1; i++) cells.push(ob.solved || isGlueGap(ob.line, i) ? SQ[2] : off);
+    if (ob.solved) return cells.join('');
+    if (g.pz.twist === 'fog') { ob.lit.forEach(i => { cells[i] = '🌫️'; }); return cells.join('') + ' ' + ob.marks.map(s => SQ[s]).join(''); }
+    ob.lit.forEach((i, j) => { cells[i] = SQ[ob.marks[j]]; });
+    return cells.join('');
+  });
+  return head + '\n' + rows.join('\n');
+}
+function untilMidnight() { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1) - n; }
+function clock(ms) { const s = Math.max(0, Math.floor(ms / 1000)), p = x => String(x).padStart(2, '0'); return `${p(Math.floor(s / 3600))}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}`; }
+function barW(v, start) { return v <= 1 ? '4%' : Math.max(6, Math.round(Math.log(v) / Math.log(Math.max(start, 2)) * 100)) + '%'; }
+function pathsHtml(you, bot, botTries) {
+  const start = you[0], rows = Math.max(you.length - 1, bot ? botTries : 0);
+  const cell = (v, cls) => v === undefined ? '<span role="cell"></span>'
+    : v === 0 ? `<span class="pb ok ${cls}" role="cell"><i></i>solved</span>`
+    : `<span class="pb ${cls}" role="cell"><i style="--w:${barW(v, start)}"></i>${v.toLocaleString('en-GB')}</span>`;
+  let h = '<div class="paths" role="table" aria-label="Lines that could still be the answer after each check"><span role="columnheader" class="ph">After</span><span role="columnheader" class="ph">You</span><span role="columnheader" class="ph">Bot</span>';
+  h += `<span role="rowheader">Clues</span>${cell(start, 'you')}${cell(bot ? bot[0] : undefined, '')}`;
+  for (let r = 1; r <= rows; r++) {
+    const bv = !bot ? undefined : r < botTries ? bot[r] : r === botTries ? 0 : undefined;
+    h += `<span role="rowheader">Check ${r}</span>${cell(you[r], 'you')}${cell(bv, '')}`;
+  }
+  return h + '</div><p class="small">How many lines could still be the answer. A sharper check leaves fewer.' + (bot ? '' : ' The bot is still working on this line.') + '</p>';
+}
+function todayHtml() {
+  const g = game, par = g.par, won = g.done === 1, n = g.obs.length;
+  const title = g.mode === 'daily' ? `No. ${g.idx}: ${TNAME[g.type]}` : `Practice: ${TNAME[g.type]}`;
+  let verdict = '';
+  if (won && par) verdict = n < par ? ' · you beat the bot!' : n === par ? ' · level with the bot' : '';
+  let h = `<h3 style="margin-top:4px">${esc(title)}</h3><p class="tres"><b>${won ? `Solved in ${n}` : 'Not solved'}</b>${par ? ` · par ${par}` : ''}${verdict}</p>`;
+  if (g.pz.twist === 'fib') h += `<p>${who(g.pz.fib)} was the fibber.</p>`;
+  h += benchNote('');
+  return h + pathsHtml(playerPath(), g.botPath, g.par || 0);
+}
+function renderStats() {
+  const s = stats();
+  $('#sP').textContent = s.played;
+  $('#sW').textContent = s.pct;
+  $('#sC').textContent = s.cur;
+  $('#sM').textContent = s.best;
+  $('#sPar').textContent = s.parDays ? `You matched or beat par on ${s.parWins} of ${s.parDays} solved day${s.parDays > 1 ? 's' : ''}.` : '';
+  const top = Math.max(1, ...s.dist), hl = game.mode === 'daily' && game.done === 1 ? game.obs.length : 0;
+  $('#sD').innerHTML = s.dist.map((c, i) => `<div class="dr${hl === i + 1 ? ' hl' : ''}"><span>${i + 1}</span><b style="--w:${Math.max(8, c / top * 100)}%">${c}</b></div>`).join('');
+  $('#sToday').innerHTML = game.done ? todayHtml() : '';
+  const daily = game.mode === 'daily', next = daily ? `<div class="next"><span>Next line in</span><b id="cd">${clock(untilMidnight())}</b></div>` : '';
+  $('#sShare').innerHTML = game.done
+    ? `<pre class="res" id="sTxt" aria-label="Your result">${esc(shareText())}</pre><div class="brow">` + (daily ? BTN.copyP : BTN.copyS + BTN.next) + '</div>' + next
+    : daily ? `<p>Solve today’s line to see how you did against the bot. Next line in <b id="cd">${clock(untilMidnight())}</b>.</p>`
+    : '<p>Finish this practice line to see how you did against the bot.</p>';
+}
+function openStats() { if (!game) return; renderStats(); openDlg($('#dStats')); }
+async function copy(btn) {
+  const t = shareText();
+  let ok = false;
+  try { await navigator.clipboard.writeText(t); ok = true; } catch (e) { ok = legacyCopy(t); }
+  if (btn) {
+    const old = btn.textContent;
+    btn.textContent = ok ? 'Copied!' : 'Copy the text';
+    setTimeout(() => { btn.textContent = old; }, 1600);
+  }
+  if (ok) toast('Copied! Paste it anywhere.');
+  else {
+    const pre = $('#sTxt');
+    if (pre) { const range = document.createRange(); range.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range); }
+    else openStats();
+  }
+}
+function legacyCopy(t) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = t;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;left:0;top:0;opacity:0';
+    (document.querySelector('dialog[open]') || document.body).appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch (e) { return false; }
+}
+
+/* ---------- small helpers ---------- */
+function toast(m, ms) {
+  const t = $('#toast');
+  t.textContent = m;
+  t.classList.add('on');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('on'), ms || 2200);
+}
+function say(m) { const s = $('#sr'); s.textContent = ''; setTimeout(() => { s.textContent = m; }, 40); }
+function openDlg(d) { if (d.open) return; try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } }
+function applySettings() { root.classList.toggle('cb', !!store.s.cb); }
+function setSw(sel, on) { $(sel).setAttribute('aria-checked', String(!!on)); }
+function renderSet() {
+  setSw('#tHints', store.s.hints);
+  setSw('#tHard', store.s.hard);
+  setSw('#tCb', store.s.cb);
+  const lock = !store.s.hard && game.obs.length > 0 && !game.done;
+  $('#tHard').disabled = lock;
+  $('#hardNote').textContent = lock ? 'You can turn this on before the first check of a line.' : 'Every line you check must still be able to be the answer.';
+  $('#saveNote').textContent = cloudOn ? 'Your progress is saved to your Claude account and in this browser.' : 'Your progress is saved in this browser.';
+}
+function benchIntro() {
+  $('#tTwist').textContent = 'New: the bench';
+  $('#tdI').innerHTML = BENCHI;
+  $('#tdN').textContent = 'Ten Linelings';
+  $('#tdT').innerHTML = `Say hello to ${who(8)} and ${who(9)}! There are now ten Linelings, but only seven of them stand in each day’s parade (eight on Sundays). The others sit on the bench, under your line. To bring someone in, tap them on the bench and then tap who they replace, or drag one onto the other. A lit gap next to someone who isn’t in today’s parade shows a new mark: <span class="mk s3 inl">${ICON[3]}</span> not both in the parade.`;
+  $('#dTwist').dataset.t = 'bench';
+  openDlg($('#dTwist'));
+}
+function maybeTwistIntro() {
+  if (game && hasBench() && !store.tw.bench && !document.querySelector('dialog[open]')) { benchIntro(); return; }
+  if (!game || game.type === 'none' || game.type === 'starter' || store.tw[game.type] || document.querySelector('dialog[open]')) return;
+  $('#tTwist').textContent = game.mode === 'daily' ? 'Today’s twist' : 'A new twist';
+  $('#tdI').innerHTML = TICON[game.type];
+  $('#tdN').textContent = TNAME[game.type];
+  $('#tdT').innerHTML = twistLong(game.pz);
+  $('#dTwist').dataset.t = game.type;
+  openDlg($('#dTwist'));
+}
+
+/* ---------- menus and dialogs ---------- */
+for (const d of $$('dialog')) {
+  d.addEventListener('click', e => {
+    if (e.target === d || e.target.closest('[data-close]')) { d.close(); return; }
+    const a = e.target.closest('[data-a]');
+    if (!a) return;
+    if (a.dataset.a === 'copy') copy(a);
+    else if (a.dataset.a === 'new') { d.close(); newPractice(); }
+  });
+}
+$('#dHelp').addEventListener('close', () => { if (!store.seen || !store.tw.bench) { store.seen = 1; store.tw.bench = 1; persist(); } setTimeout(maybeTwistIntro, 250); });
+$('#dTwist').addEventListener('close', () => { const t = $('#dTwist').dataset.t; if (t) { store.tw[t] = 1; persist(); } setTimeout(maybeTwistIntro, 250); });
+$('#bHelp').addEventListener('click', () => openDlg($('#dHelp')));
+$('#bStats').addEventListener('click', openStats);
+$('#bSet').addEventListener('click', () => { renderSet(); openDlg($('#dSet')); });
+$('#ctl').addEventListener('click', e => {
+  const a = e.target.closest('[data-a]');
+  if (!a) return;
+  const act = a.dataset.a;
+  if (act === 'undo') undo();
+  else if (act === 'check') check();
+  else if (act === 'stats') openStats();
+  else if (act === 'copy') copy(a);
+  else if (act === 'new') newPractice();
+});
+function resetInteraction() { drag = null; carry = null; if (game) game.sel = null; }
+function newPractice(type) { if (busy) return; resetInteraction(); loadPractice(true, type); persist(); render(); maybeTwistIntro(); }
+$('#mD').addEventListener('click', () => { if (busy || game.mode === 'daily') return; resetInteraction(); loadDaily(); render(); maybeTwistIntro(); });
+$('#mP').addEventListener('click', () => { if (busy || game.mode === 'practice') return; resetInteraction(); loadPractice(false); persist(); render(); maybeTwistIntro(); });
+$('#pType').addEventListener('change', e => newPractice(e.target.value));
+$('#bNew').addEventListener('click', () => newPractice());
+$('#tHints').addEventListener('click', () => { store.s.hints = store.s.hints ? 0 : 1; persist(); renderSet(); updateActive(); });
+$('#tHard').addEventListener('click', () => {
+  if ($('#tHard').disabled) return;
+  store.s.hard = store.s.hard ? 0 : 1;
+  if (!store.s.hard && game.h) { game.h = false; if (game.obs.length) { saveGame(); if (game.mode === 'daily') cloudPush(); } }
+  persist();
+  renderSet();
+});
+$('#tCb').addEventListener('click', () => { store.s.cb = store.s.cb ? 0 : 1; persist(); applySettings(); renderSet(); });
+
+/* ---------- keeping progress in the viewer's Claude account (when available) ---------- */
+let cloudRef = null, cloudOn = false, cloudBusy = false, cloudDirty = false;
+async function cloudInit() {
+  try {
+    const C = window.claude;
+    if (!C || typeof C.use !== 'function') return;
+    const user = await C.use('user');
+    if (!user || typeof user.id !== 'function') return;
+    if (typeof user.can === 'function' && (await user.can('data.write')) === false) return;
+    const id = await user.id();
+    if (!id) return;
+    const db = await C.use('db');
+    if (!db) return;
+    const ref = db.doc('data/users/' + id + '/linelings');
+    ref.onSnapshot(snap => {
+      if (!snap || (snap.metadata && snap.metadata.fromCache)) return;
+      const data = snap.exists ? snap.data() : null;
+      if (data && data.v === 2) {
+        const r = sanitize({ v: 2, d: data.d, par: data.par, pb: data.pb });
+        const a = mergeDays(store.d, r.d), b = mergePar(store.par, r.par), c = mergePar(store.pb, r.pb);
+        if (a || b || c) { persist(); refreshFromStore(); }
+      }
+      if (!cloudOn) {
+        cloudOn = true;
+        cloudRef = ref;
+        /* a check made before the account answered is saved now, merged with what the account holds */
+        if (cloudDirty) setTimeout(cloudPush, 0);
+      }
+    }, () => { cloudOn = false; cloudRef = null; });
+  } catch (e) { /* no account storage in this view: keep the browser copy */ }
+}
+async function cloudPush() {
+  if (!cloudOn || !cloudRef || cloudBusy) { cloudDirty = true; return; }
+  cloudBusy = true;
+  cloudDirty = false;
+  try { await cloudRef.set({ v: 2, d: Object.assign({}, store.d), par: Object.assign({}, store.par), pb: Object.assign({}, store.pb) }); }
+  catch (e) { if (e && e.code !== 'unavailable' && e.code !== 'resource_exhausted') { cloudOn = false; cloudRef = null; } }
+  cloudBusy = false;
+  if (cloudDirty && cloudOn) cloudPush();
+}
+function refreshFromStore() {
+  if (game.mode === 'daily' && !busy && !drag && !carry && parseRec(store.d[game.idx]).g.length > game.obs.length) { loadDaily(); render(); }
+  if ($('#dStats').open) renderStats();
+}
+
+/* ---------- clock: countdown and the daily change ---------- */
+function rollover() {
+  if (!game || game.mode !== 'daily' || game.idx === dayIdx() || !game.done || busy || document.querySelector('dialog[open]')) return;
+  resetInteraction();
+  loadDaily();
+  render();
+  toast('A new line is ready!');
+  setTimeout(maybeTwistIntro, 600);
+}
+setInterval(() => { const cd = $('#cd'); if (cd) cd.textContent = clock(untilMidnight()); rollover(); }, 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) rollover(); });
+const ro = new ResizeObserver(() => fit());
+ro.observe($('#stage'));
+window.addEventListener('resize', fit);
+
+/* ---------- start ---------- */
+$('#logo').innerHTML = `<div class="bod" style="--bd:2s">${SPR[0]}</div>`;
+$('#hx').innerHTML = '<div class="row past" role="img" aria-label="Example: Pip, Bo, Kiki and Lu. Pip and Bo: linked. Bo and Kiki: dark. Kiki and Lu: wrong order.">' +
+  [0, 1, 2, 3].map((k, i) => `<div class="cr" style="--i:${i}">${bod(k)}</div>`).join('') + mark(2, 0) + mark(0, 2) + '</div>' +
+  '<div class="rail" aria-hidden="true">' + [0, 1, 2].map(i => `<span class="ln${i === 1 ? '' : ' on'}" style="--g:${i}">${LAMP}</span>`).join('') + '</div>';
+$('#k2').innerHTML = ICON[2];
+$('#k1').innerHTML = ICON[1];
+$('#k0').innerHTML = ICON[0];
+$('#k3').innerHTML = ICON[3];
+$('#week').innerHTML = WEEK.map((t, i) => `<li><span class="twi" aria-hidden="true">${TICON[t]}</span><span><b>${DAYNAME[i]}: ${TNAME[t]}.</b> ${WEEKTXT[t]}</span></li>`).join('');
+function start(hot) {
+  if (booted) return;
+  booted = true;
+  store = readLocal() || blank();
+  const h = hot && hot.store ? sanitize(hot.store) : null;
+  if (h) { mergeDays(store.d, h.d); mergePar(store.par, h.par); mergePar(store.pb, h.pb); if (h.seen) store.seen = 1; Object.assign(store.tw, h.tw); }
+  applySettings();
+  loadDaily();
+  render();
+  requestAnimationFrame(() => keepInView(false));
+  if (!store.seen) setTimeout(() => openDlg($('#dHelp')), 300);
+  else setTimeout(maybeTwistIntro, 300);
+  cloudInit();
+}
+const hotApi = window.claude && window.claude.hot;
+try { if (hotApi && typeof hotApi.snapshot === 'function') hotApi.snapshot(() => ({ store: JSON.parse(JSON.stringify(store)) })); } catch (e) { /* ignore */ }
+if (hotApi && typeof hotApi.ready === 'function') { try { hotApi.ready(start); } catch (e) { start({}); } setTimeout(() => start({}), 1500); }
+else start((hotApi && hotApi.data) || {});
+})();}
+</script>
+</body>
+</html>
